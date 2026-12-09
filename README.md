@@ -1,0 +1,158 @@
+# Oluworld Photography
+
+Website for Oluworld Photography, built with Next.js and Sanity. The site presents portfolio work, services and packages, and lets visitors send enquiries or book a session. All site copy and media are managed in Sanity Studio, embedded at `/studio`.
+
+- Repository: https://github.com/Bukola-Layo/oluworld
+
+## Stack
+
+- Next.js 16 (App Router, Turbopack)
+- React 19 and TypeScript
+- Tailwind CSS v4
+- Sanity Studio v6 with `next-sanity`
+- Motion and GSAP for animation
+- Resend for enquiry email delivery
+- Cloudflare Turnstile for optional bot protection
+
+## Features
+
+- Portfolio browsing by category, with project detail pages and image/video galleries
+- Lightbox for gallery media with keyboard and screen-reader support
+- Service pages with packages, calls to action, and project-gallery fallback
+- About, contact, testimonials, and FAQ sections
+- Enquiry form with validation, origin checks, rate limiting, optional Turnstile, and Resend delivery
+- Session booking through a Google Calendar Appointment Schedule
+- Floating WhatsApp contact button
+- Light and dark theme
+- SEO metadata and hourly incremental static regeneration
+- Sanity-powered content for pages, projects, services, categories, testimonials, clients, and journal entries
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20 or newer
+- npm
+- A Sanity project and dataset
+
+### Installation
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Fill in `.env.local` before starting the app.
+
+### Environment Variables
+
+See `.env.example` for the full template.
+
+| Variable                                  | Required | Purpose                                                              |
+| ----------------------------------------- | -------- | -------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`           | Yes      | Sanity project ID                                                    |
+| `NEXT_PUBLIC_SANITY_DATASET`              | Yes      | Sanity dataset, usually `production`                                 |
+| `NEXT_PUBLIC_SITE_URL`                    | Yes      | Canonical site URL used for metadata and origin checks               |
+| `NEXT_PUBLIC_GOOGLE_CALENDAR_BOOKING_URL` | No       | Fallback booking URL when none is set in Sanity                      |
+| `NEXT_PUBLIC_WHATSAPP_PHONE_NUMBER`       | No       | WhatsApp number in international format without `+` or a leading `0` |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`          | No       | Cloudflare Turnstile site key                                        |
+| `BOT_CHALLENGE_SECRET`                    | No       | Cloudflare Turnstile secret key                                      |
+| `EMAIL_API_KEY`                           | Yes*     | Resend API key                                                       |
+| `ENQUIRY_TO_EMAIL`                        | Yes*     | Address that receives enquiries                                      |
+| `ENQUIRY_FROM_EMAIL`                      | Yes*     | Verified sender address for Resend                                   |
+| `SANITY_API_TOKEN`                        | Scripts  | Sanity editor token for seeding and migration scripts                |
+
+\* Required for the enquiry form to deliver email. The rest of the site runs without it.
+
+Add `SANITY_API_TOKEN` manually if you plan to run the content scripts. It is not needed for the site at runtime.
+
+Never commit `.env.local` or paste tokens into client-side code. Only variables prefixed with `NEXT_PUBLIC_` are exposed to the browser.
+
+### Run Locally
+
+```bash
+npm run dev
+```
+
+- Website: http://localhost:3000
+- Sanity Studio: http://localhost:3000/studio
+
+## Available Scripts
+
+| Command             | Description                           |
+| ------------------- | ------------------------------------- |
+| `npm run dev`       | Start the Next.js development server  |
+| `npm run build`     | Create a production build             |
+| `npm run start`     | Start the production server           |
+| `npm run lint`      | Run ESLint                            |
+| `npm run typecheck` | Run TypeScript without emitting files |
+| `npm run format`    | Format the repository with Prettier   |
+
+## Content Management
+
+Content is managed in Sanity Studio at `/studio`.
+
+- **Singletons:** Site Settings, Home Page, About Page.
+- **Documents:** Projects, Portfolio Categories, Services, Testimonials, Clients, Journal.
+- **Project and service galleries:**
+  - Drop multiple images into **Gallery images** to upload in bulk.
+  - Each image can have alt text and an optional caption. Mark an image as decorative when it adds no information.
+  - Add videos under **Gallery videos** with a required poster image and optional caption.
+  - Images display before videos. Service galleries fall back to the matching project gallery when empty.
+- Images and videos are served from the Sanity CDN.
+
+## Project Structure
+
+```text
+app/            Next.js routes, pages, and the enquiry API
+components/     Layout, sections, gallery, booking, and form components
+lib/            Sanity client, queries, types, validation, email, and utilities
+sanity/         Sanity Studio configuration and schemas
+scripts/        Content seeding and migration scripts
+public/         Static assets
+styles/         Global styles and Tailwind entry point
+```
+
+## Content Scripts
+
+The scripts in `scripts/` use `SANITY_API_TOKEN` from `.env.local` and write to the configured dataset. Review them before running.
+
+```bash
+node scripts/seed-sanity.mjs
+node scripts/seed-about-page.mjs
+node scripts/migrate-gallery-bulk.mjs
+```
+
+`migrate-gallery-bulk.mjs` converts legacy gallery items into the current image and video gallery structure. It is safe to re-run.
+
+## Deployment
+
+The project is designed for Vercel but can run on any platform that supports Next.js.
+
+1. Import the repository and set the environment variables in the hosting provider.
+2. Add the production domain to the allowed CORS origins in the Sanity project settings.
+3. Build with `npm run build` and start with `npm run start`.
+4. Confirm the enquiry API uses the Node.js runtime and has access to the Resend credentials.
+
+Pages revalidate hourly by default. Content changes appear after the next revalidation.
+
+## Repository Notes
+
+Large local-only files are intentionally excluded from Git:
+
+- `seed-assets/`
+- `docs/`
+- `prd`
+- Video files such as `*.mp4` and `*.mov`
+
+Media for the live site is stored in Sanity.
+
+## License
+
+This repository is proprietary to Oluworld Photography. All rights reserved.
