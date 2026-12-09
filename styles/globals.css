@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens — PROPOSED (PRD §22). Palette and type are open decisions in
+ * rules/design-styles.md §3–4. Keep all values here behind tokens so the final
+ * art direction can change without touching components.
+ *
+ * `ink` (darkest) and `bone` (lightest) stay fixed at both extremes. The
+ * `paper`, `stone`, `ash`, `fg`, `card` and `accent` tokens flip in `.dark`,
+ * which lets the page go truly black while dark sections keep their contrast.
+ */
+@theme {
+  --color-paper: #ffffff;
+  --color-ink: #1c1b19;
+  --color-stone: #6f6c66;
+  --color-ash: #cbc8c2;
+  --color-bone: #f6f5f3;
+  --color-accent: #7a2e2b;
+  --color-gold: #d4af37;
+  --color-fg: #1c1b19;
+  --color-card: #ffffff;
+
+  --font-display:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-sans:
+    "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-paper: #000000;
+  --color-stone: #a6a29b;
+  --color-ash: #2b2a27;
+  --color-accent: #d98b83;
+  --color-fg: #f4f1ea;
+  --color-card: #151412;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
