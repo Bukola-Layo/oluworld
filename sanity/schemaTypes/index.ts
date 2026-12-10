@@ -1,7 +1,8 @@
-import { aboutPageType } from "./documents/about-page";
+﻿import { aboutPageType } from "./documents/about-page";
 import { articleType } from "./documents/article";
 import { categoryType } from "./documents/category";
 import { clientType } from "./documents/client";
+import { clientGalleryType } from "./documents/client-gallery";
 import { homePageType } from "./documents/home-page";
 import { projectType } from "./documents/project";
 import { serviceType } from "./documents/service";
@@ -23,6 +24,7 @@ export const schemaTypes = [
   categoryType,
   projectType,
   serviceType,
+  clientGalleryType,
   testimonialType,
   clientType,
   articleType,

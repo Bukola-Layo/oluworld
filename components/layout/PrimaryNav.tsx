@@ -91,6 +91,16 @@ function CalendarIcon(props: NavIconProps) {
   );
 }
 
+function GalleryLockIcon(props: NavIconProps) {
+  return (
+    <Icon {...props}>
+      <rect width="18" height="11" x="3" y="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      <path d="M12 16v2" />
+    </Icon>
+  );
+}
+
 export type ServiceLink = {
   title?: string | null;
   slug?: string | null;
@@ -121,6 +131,7 @@ export function PrimaryNav({ services }: { services?: ServiceLink[] }) {
       icon: SparklesIcon,
       items: serviceItems,
     },
+    { name: "Client Gallery", url: "/client-gallery", icon: GalleryLockIcon },
     { name: "Book a Session", url: "/book-a-session", icon: CalendarIcon },
     { name: "Contact", url: "/contact", icon: MailIcon },
   ];

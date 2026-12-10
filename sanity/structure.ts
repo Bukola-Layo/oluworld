@@ -1,4 +1,4 @@
-import type { NewDocumentOptionsResolver } from "sanity";
+﻿import type { NewDocumentOptionsResolver } from "sanity";
 import type { StructureResolver } from "sanity/structure";
 
 const singletonTypes = new Set(["siteSettings", "homePage", "aboutPage"]);
@@ -10,7 +10,9 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Site settings")
         .id("siteSettings")
-        .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
+        .child(
+          S.document().schemaType("siteSettings").documentId("siteSettings"),
+        ),
       S.listItem()
         .title("Homepage")
         .id("homePage")
@@ -23,6 +25,7 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("project").title("Projects"),
       S.documentTypeListItem("category").title("Portfolio categories"),
       S.documentTypeListItem("service").title("Services"),
+      S.documentTypeListItem("clientGallery").title("Client galleries"),
       S.documentTypeListItem("testimonial").title("Testimonials"),
       S.documentTypeListItem("client").title("Clients"),
       S.documentTypeListItem("article").title("Journal"),

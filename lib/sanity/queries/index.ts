@@ -1,8 +1,12 @@
-import {
+﻿import {
   articleBySlugQuery,
   articlesQuery,
   featuredArticlesQuery,
 } from "./articles";
+import {
+  clientGalleryByCodeQuery,
+  clientGalleryBySlugQuery,
+} from "./client-gallery";
 import * as fragments from "./fragments";
 import {
   categoriesQuery,
@@ -49,6 +53,8 @@ export const queries = {
   relatedProjectsQuery,
   servicesQuery,
   serviceBySlugQuery,
+  clientGalleryByCodeQuery,
+  clientGalleryBySlugQuery,
   testimonialsQuery,
   featuredTestimonialsQuery,
   clientsQuery,

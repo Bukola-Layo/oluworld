@@ -1,4 +1,4 @@
-export const SANITY_TAGS = {
+﻿export const SANITY_TAGS = {
   all: "sanity",
   siteSettings: "siteSettings",
   homePage: "homePage",
@@ -8,6 +8,7 @@ export const SANITY_TAGS = {
   service: "service",
   testimonial: "testimonial",
   client: "client",
+  clientGallery: "clientGallery",
   article: "article",
 } as const;
 

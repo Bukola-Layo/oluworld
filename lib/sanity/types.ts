@@ -217,6 +217,40 @@ export type Testimonial = {
   order?: number | null;
 };
 
+export type ClientGalleryStatus = "draft" | "published" | "archived";
+
+export type ClientGalleryImage = {
+  _key?: string;
+  asset?: SanityImage["asset"];
+  alt?: string | null;
+  isDecorative?: boolean | null;
+  hotspot?: SanityImage["hotspot"];
+  crop?: SanityImage["crop"];
+};
+
+export type ClientGalleryAccessRecord = {
+  _id: string;
+  title?: string | null;
+  slug?: string | null;
+  status?: ClientGalleryStatus | null;
+  expiryDate?: string | null;
+  accessCode?: string | null;
+};
+
+export type ClientGallery = {
+  _id: string;
+  clientName?: string | null;
+  title?: string | null;
+  slug?: string | null;
+  coverImage?: SanityImage | null;
+  images?: ClientGalleryImage[] | null;
+  eventDate?: string | null;
+  allowImageDownloads?: boolean | null;
+  allowZipDownloads?: boolean | null;
+  expiryDate?: string | null;
+  status?: ClientGalleryStatus | null;
+};
+
 export type Client = {
   _id?: string;
   name?: string | null;

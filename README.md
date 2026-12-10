@@ -17,6 +17,7 @@ Website for Oluworld Photography, built with Next.js and Sanity. The site presen
 ## Features
 
 - Portfolio browsing by category, with project detail pages and image/video galleries
+- Private client galleries protected by unique access codes, signed sessions, and optional download controls
 - Lightbox for gallery media with keyboard and screen-reader support
 - Service pages with packages, calls to action, and project-gallery fallback
 - About, contact, testimonials, and FAQ sections
@@ -66,11 +67,19 @@ See `.env.example` for the full template.
 | `EMAIL_API_KEY`                           | Yes*     | Resend API key                                                       |
 | `ENQUIRY_TO_EMAIL`                        | Yes*     | Address that receives enquiries                                      |
 | `ENQUIRY_FROM_EMAIL`                      | Yes*     | Verified sender address for Resend                                   |
+| `SANITY_API_READ_TOKEN`                   | Yes      | Server-side Sanity read token for private client gallery queries     |
+| `CLIENT_GALLERY_SECRET`                   | Yes      | Long random secret used to sign client gallery sessions              |
 | `SANITY_API_TOKEN`                        | Scripts  | Sanity editor token for seeding and migration scripts                |
 
 \* Required for the enquiry form to deliver email. The rest of the site runs without it.
 
 Add `SANITY_API_TOKEN` manually if you plan to run the content scripts. It is not needed for the site at runtime.
+
+Generate `CLIENT_GALLERY_SECRET` with a cryptographically random value, for example:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
 
 Never commit `.env.local` or paste tokens into client-side code. Only variables prefixed with `NEXT_PUBLIC_` are exposed to the browser.
 
@@ -99,7 +108,13 @@ npm run dev
 Content is managed in Sanity Studio at `/studio`.
 
 - **Singletons:** Site Settings, Home Page, About Page.
-- **Documents:** Projects, Portfolio Categories, Services, Testimonials, Clients, Journal.
+- **Documents:** Projects, Portfolio Categories, Services, Client Galleries, Testimonials, Clients, Journal.
+- **Client galleries:**
+  - Each gallery has a unique access code generated in Studio, a slug, cover image, and bulk-uploaded image grid.
+  - Set the gallery status to **Published** and share the access code with the client; the public access page is `/client-gallery`.
+  - Image and ZIP downloads are opt-in per gallery. Expired galleries stop granting access automatically.
+  - Gallery access codes are validated on the server and sessions use an HMAC-signed HttpOnly cookie.
+  - Sanity image assets remain publicly reachable URLs. Access-code gating protects the gallery pages and download routes, not direct CDN URLs; use a private media provider if strict asset privacy is required.
 - **Project and service galleries:**
   - Drop multiple images into **Gallery images** to upload in bulk.
   - Each image can have alt text and an optional caption. Mark an image as decorative when it adds no information.
