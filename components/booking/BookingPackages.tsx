@@ -25,29 +25,68 @@ export function BookingPackages({ groups }: BookingPackagesProps) {
                 key={`${group.id}-${tier.name}`}
                 className={cn(
                   "border-ash/60 bg-card/40 flex h-full flex-col border p-5 sm:p-6",
-                  tier.highlighted && "border-gold/50 bg-bone/60 ring-1 ring-gold/20",
+                  tier.highlighted &&
+                    "border-gold/50 bg-ink text-bone ring-1 ring-gold/25 dark:border-ink/20 dark:bg-gold dark:text-ink dark:ring-ink/20",
                 )}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-stone text-[0.65rem] font-medium tracking-[0.18em] uppercase">{tier.name}</p>
+                  <p
+                    className={cn(
+                      "text-stone text-[0.65rem] font-medium tracking-[0.18em] uppercase",
+                      tier.highlighted && "text-bone/70 dark:text-ink/70",
+                    )}
+                  >
+                    {tier.name}
+                  </p>
                   {tier.highlighted ? (
-                    <span className="text-gold border-gold/30 bg-gold/5 rounded-full border px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase">
+                    <span className="text-gold border-gold/40 bg-gold/10 rounded-full border px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase dark:border-ink/25 dark:bg-ink/10 dark:text-ink">
                       Popular
                     </span>
                   ) : null}
                 </div>
-                <p className="font-display mt-4 text-2xl leading-none tracking-tight sm:text-3xl">{tier.price}</p>
-                {tier.note ? <p className="text-stone mt-2 text-xs leading-relaxed">{tier.note}</p> : null}
+                <p className="font-display mt-4 text-2xl leading-none tracking-tight sm:text-3xl">
+                  {tier.price}
+                </p>
+                {tier.note ? (
+                  <p
+                    className={cn(
+                      "text-stone mt-2 text-xs leading-relaxed",
+                      tier.highlighted && "text-bone/70 dark:text-ink/70",
+                    )}
+                  >
+                    {tier.note}
+                  </p>
+                ) : null}
                 <ul className="mt-5 space-y-2.5">
                   {tier.features.map((feature) => (
-                    <li key={feature} className="text-stone flex gap-2.5 text-sm leading-relaxed">
-                      <span aria-hidden="true" className="bg-gold/70 mt-2 h-1 w-1 shrink-0 rounded-full" />
+                    <li
+                      key={feature}
+                      className={cn(
+                        "text-stone flex gap-2.5 text-sm leading-relaxed",
+                        tier.highlighted && "text-bone/80 dark:text-ink/80",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "bg-gold/70 mt-2 h-1 w-1 shrink-0 rounded-full",
+                          tier.highlighted && "bg-gold dark:bg-ink/60",
+                        )}
+                      />
                       <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
                 <div className="mt-6 pt-2">
-                  <p className="text-stone text-xs">Select a time above, then share this package in your booking note.</p>
+                  <p
+                    className={cn(
+                      "text-stone text-xs",
+                      tier.highlighted && "text-bone/60 dark:text-ink/60",
+                    )}
+                  >
+                    Select a time above, then share this package in your booking
+                    note.
+                  </p>
                 </div>
               </article>
             ))}
