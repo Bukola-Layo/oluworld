@@ -25,7 +25,9 @@ Website for Oluworld Photography, built with Next.js and Sanity. The site presen
 - Session booking through a Google Calendar Appointment Schedule
 - Floating WhatsApp contact button
 - Light and dark theme
-- SEO metadata and hourly incremental static regeneration
+- SEO metadata, sitemap, robots, and JSON-LD structured data
+- Hourly incremental static regeneration plus signed, tag-based on-demand revalidation
+- Content Security Policy and hardened security headers
 - Sanity-powered content for pages, projects, services, categories, testimonials, clients, and journal entries
 
 ## Getting Started
@@ -68,6 +70,7 @@ See `.env.example` for the full template.
 | `ENQUIRY_TO_EMAIL`                        | Yes*     | Address that receives enquiries                                      |
 | `ENQUIRY_FROM_EMAIL`                      | Yes*     | Verified sender address for Resend                                   |
 | `SANITY_API_READ_TOKEN`                   | Yes      | Server-side Sanity read token for private client gallery queries     |
+| `SANITY_REVALIDATE_SECRET`                | Webhook  | Shared secret used to verify Sanity revalidation webhook signatures  |
 | `CLIENT_GALLERY_SECRET`                   | Yes      | Long random secret used to sign client gallery sessions              |
 | `SANITY_API_TOKEN`                        | Scripts  | Sanity editor token for seeding and migration scripts                |
 
@@ -75,13 +78,24 @@ See `.env.example` for the full template.
 
 Add `SANITY_API_TOKEN` manually if you plan to run the content scripts. It is not needed for the site at runtime.
 
-Generate `CLIENT_GALLERY_SECRET` with a cryptographically random value, for example:
+Generate `CLIENT_GALLERY_SECRET` and `SANITY_REVALIDATE_SECRET` with cryptographically random values, for example:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
 Never commit `.env.local` or paste tokens into client-side code. Only variables prefixed with `NEXT_PUBLIC_` are exposed to the browser.
+
+### On-Demand Revalidation
+
+Pages revalidate hourly by default. To publish Sanity changes immediately, create a Sanity webhook and point it at the site:
+
+- **URL:** `https://your-domain.com/api/revalidate`
+- **Method:** `POST`
+- **Secret:** set the same value as `SANITY_REVALIDATE_SECRET`
+- **Trigger:** create, update, and delete
+
+The endpoint verifies Sanity's `sanity-webhook-signature` header and rejects requests when the secret is missing or the signature is invalid or older than five minutes. It revalidates the affected Sanity tags (plus the shared `sanity` tag) and is safe to call repeatedly.
 
 ### Run Locally
 
@@ -152,10 +166,17 @@ The project is designed for Vercel but can run on any platform that supports Nex
 
 1. Import the repository and set the environment variables in the hosting provider.
 2. Add the production domain to the allowed CORS origins in the Sanity project settings.
-3. Build with `npm run build` and start with `npm run start`.
-4. Confirm the enquiry API uses the Node.js runtime and has access to the Resend credentials.
+3. Add the signed Sanity webhook described in [On-Demand Revalidation](#on-demand-revalidation).
+4. Build with `npm run build` and start with `npm run start`.
+5. Confirm the enquiry API uses the Node.js runtime and has access to the Resend credentials.
 
-Pages revalidate hourly by default. Content changes appear after the next revalidation.
+Pages revalidate hourly by default, and the webhook makes published Sanity changes appear without a redeploy. Security headers, including a Content Security Policy that allows the Google Calendar booking frame and Sanity Studio, are applied to every route by `next.config.ts`.
+
+### Security Notes
+
+- CSP allows `'unsafe-inline'` scripts for the theme bootstrap and Next.js inline scripts. Tighten it with nonces if the inline theme script is moved into a bundler-managed component.
+- `frame-ancestors 'none'` and `X-Frame-Options: DENY` block embedding the site.
+- Client gallery CDN asset URLs remain public; the access code protects pages and download routes only.
 
 ## Repository Notes
 

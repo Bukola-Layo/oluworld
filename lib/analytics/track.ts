@@ -1,4 +1,4 @@
-﻿type TrackProps = Record<string, string | number | boolean | undefined>;
+﻿export type TrackProps = Record<string, string | number | boolean | undefined>;
 
 export type AnalyticsEvent =
   | "project_view"
@@ -11,6 +11,15 @@ export type AnalyticsEvent =
   | "email_click"
   | "phone_click"
   | "instagram_click";
+
+export function eventForHref(href?: string | null): AnalyticsEvent {
+  if (!href) return "cta_click";
+  if (href.startsWith("mailto:")) return "email_click";
+  if (href.startsWith("tel:")) return "phone_click";
+  if (/wa\.me|api\.whatsapp\.com|whatsapp/i.test(href)) return "whatsapp_click";
+  if (/instagram\.com/i.test(href)) return "instagram_click";
+  return "cta_click";
+}
 
 export function track(event: AnalyticsEvent, props?: TrackProps) {
   if (typeof window === "undefined") return;

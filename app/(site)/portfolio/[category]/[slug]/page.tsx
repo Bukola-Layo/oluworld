@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTracker } from "@/components/analytics/ViewTracker";
 import { PortableTextContent } from "@/components/content/PortableText";
 import { Gallery } from "@/components/gallery/Gallery";
 import { Container } from "@/components/layout/Container";
 import { SanityImage } from "@/components/media/SanityImage";
 import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
 import { ClosingCta } from "@/components/sections/ClosingCta";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getProjectByCategoryAndSlug,
   getProjects,
   getRelatedProjects,
   getSiteSettings,
 } from "@/lib/sanity/data";
+import { breadcrumbJsonLd, projectJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { formatDate } from "@/lib/utils/format";
+import { getSiteUrl } from "@/lib/utils/site";
 
 type ProjectPageProps = {
   params: Promise<{ category: string; slug: string }>;
@@ -68,9 +72,38 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       ? selectedRelatedProjects
       : await getRelatedProjects({ slug, category });
   const displayDate = formatDate(project.date);
+  const siteUrl = getSiteUrl();
+  const path = `/portfolio/${category}/${slug}`;
 
   return (
     <>
+      <JsonLd data={projectJsonLd({ siteUrl, project, path })} />
+      <JsonLd
+        data={breadcrumbJsonLd({
+          siteUrl,
+          items: [
+            { name: "Home", path: "/" },
+            { name: "Portfolio", path: "/portfolio" },
+            ...(project.category?.title
+              ? [
+                  {
+                    name: project.category.title,
+                    path: `/portfolio/${project.category.slug ?? category}`,
+                  },
+                ]
+              : []),
+            { name: project.title ?? "Project", path },
+          ],
+        })}
+      />
+      <ViewTracker
+        event="project_view"
+        props={{
+          slug,
+          category,
+          title: project.title ?? undefined,
+        }}
+      />
       <article>
         <Container className="pt-16 pb-10 sm:pt-24">
           {project.category?.slug && project.category.title ? (

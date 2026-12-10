@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ViewTracker } from "@/components/analytics/ViewTracker";
 import { Container } from "@/components/layout/Container";
 import { SanityImage } from "@/components/media/SanityImage";
 import { CategoryNav } from "@/components/portfolio/CategoryNav";
 import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
 import { ClosingCta } from "@/components/sections/ClosingCta";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getCategories,
   getCategoryBySlug,
   getProjects,
   getSiteSettings,
 } from "@/lib/sanity/data";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { getSiteUrl } from "@/lib/utils/site";
 
 type CategoryPageProps = {
   params: Promise<{ category: string }>;
@@ -59,6 +63,20 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd({
+          siteUrl: getSiteUrl(),
+          items: [
+            { name: "Home", path: "/" },
+            { name: "Portfolio", path: "/portfolio" },
+            { name: category.title ?? "Category", path: `/portfolio/${slug}` },
+          ],
+        })}
+      />
+      <ViewTracker
+        event="category_view"
+        props={{ category: slug, title: category.title ?? undefined }}
+      />
       <section className="pt-16 pb-10 sm:pt-24">
         <Container>
           <h1 className="font-display text-5xl leading-none tracking-tight text-balance sm:text-7xl">

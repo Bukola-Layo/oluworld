@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { TrackedAnchor } from "@/components/analytics/TrackedAnchor";
 import { Container } from "@/components/layout/Container";
 import { getCategories, getSiteSettings } from "@/lib/sanity/data";
 
@@ -148,23 +149,15 @@ export async function Footer() {
                 <ul className="mt-4 space-y-2.5 text-sm">
                   {connectLinks.map((item) => (
                     <li key={item.label}>
-                      {item.external ? (
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-bone/80 hover:text-bone transition-colors"
-                        >
-                          {item.label}
-                        </a>
-                      ) : (
-                        <a
-                          href={item.href}
-                          className="text-bone/80 hover:text-bone transition-colors"
-                        >
-                          {item.label}
-                        </a>
-                      )}
+                      <TrackedAnchor
+                        href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noreferrer" : undefined}
+                        trackProps={{ location: "footer" }}
+                        className="text-bone/80 hover:text-bone transition-colors"
+                      >
+                        {item.label}
+                      </TrackedAnchor>
                     </li>
                   ))}
                 </ul>
@@ -178,12 +171,13 @@ export async function Footer() {
             &copy; {year} {siteName}.
           </span>
           {siteSettings?.contactEmail ? (
-            <a
+            <TrackedAnchor
               href={`mailto:${siteSettings.contactEmail}`}
+              trackProps={{ location: "footer" }}
               className="hover:text-bone transition-colors"
             >
               {siteSettings.contactEmail}
-            </a>
+            </TrackedAnchor>
           ) : null}
         </div>
       </Container>

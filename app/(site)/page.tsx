@@ -9,7 +9,14 @@ import { PortfolioGallery } from "@/components/sections/PortfolioGallery";
 import { ScrollExpansionMedia } from "@/components/sections/ScrollExpansionMedia";
 import { ServicesArcGallery } from "@/components/sections/ServicesArcGallery";
 import { TestimonialsSection } from "@/components/sections/Testimonials";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getImageUrl } from "@/lib/sanity/image";
+import {
+  faqJsonLd,
+  organizationJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo/jsonld";
+import { getSiteUrl } from "@/lib/utils/site";
 import {
   getAboutPage,
   getCategories,
@@ -158,8 +165,14 @@ export default async function HomePage() {
   );
   // Stories-in-motion background uses a fixed local image per design request.
 
+  const siteUrl = getSiteUrl();
+  const faqData = faqJsonLd(homePage.faqs);
+
   return (
     <>
+      <JsonLd data={organizationJsonLd({ siteUrl, siteSettings })} />
+      <JsonLd data={websiteJsonLd({ siteUrl, siteSettings })} />
+      {faqData ? <JsonLd data={faqData} /> : null}
       <HeroSection hero={homePage.hero} corridorImages={corridorImages} />
       <AboutIntro
         heading={aboutHeading}

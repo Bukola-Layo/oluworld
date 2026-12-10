@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import { TrackedAnchor } from "@/components/analytics/TrackedAnchor";
 import { Container } from "@/components/layout/Container";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { getServices, getSiteSettings } from "@/lib/sanity/data";
@@ -56,36 +57,39 @@ export default async function ContactPage() {
             <ul className="mt-10 space-y-5">
               {email ? (
                 <li>
-                  <a
+                  <TrackedAnchor
                     href={`mailto:${email}`}
+                    trackProps={{ location: "contact" }}
                     className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
                   >
                     <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
                       Email
                     </span>
                     <span className="text-fg text-base">{email}</span>
-                  </a>
+                  </TrackedAnchor>
                 </li>
               ) : null}
               {phone ? (
                 <li>
-                  <a
+                  <TrackedAnchor
                     href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                    trackProps={{ location: "contact" }}
                     className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
                   >
                     <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
                       Phone
                     </span>
                     <span className="text-fg text-base">{phone}</span>
-                  </a>
+                  </TrackedAnchor>
                 </li>
               ) : null}
               {whatsappUrl ? (
                 <li>
-                  <a
+                  <TrackedAnchor
                     href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
+                    trackProps={{ location: "contact" }}
                     className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
                   >
                     <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
@@ -94,15 +98,16 @@ export default async function ContactPage() {
                     <span className="text-fg text-base">
                       Message me directly
                     </span>
-                  </a>
+                  </TrackedAnchor>
                 </li>
               ) : null}
               {instagramUrl ? (
                 <li>
-                  <a
+                  <TrackedAnchor
                     href={instagramUrl}
                     target="_blank"
                     rel="noreferrer"
+                    trackProps={{ location: "contact" }}
                     className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
                   >
                     <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
@@ -111,7 +116,7 @@ export default async function ContactPage() {
                     <span className="text-fg text-base">
                       Follow the latest work
                     </span>
-                  </a>
+                  </TrackedAnchor>
                 </li>
               ) : null}
             </ul>

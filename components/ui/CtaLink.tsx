@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { eventForHref, track } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils/cn";
 
 type CtaLinkProps = {
@@ -34,6 +37,10 @@ export function CtaLink({
   const isHttp = /^https?:\/\//.test(href);
   const isExternal = /^(https?:|mailto:|tel:)/.test(href);
 
+  const handleClick = () => {
+    track(eventForHref(href), { href, source: variant });
+  };
+
   if (isExternal) {
     return (
       <a
@@ -41,6 +48,7 @@ export function CtaLink({
         target={isHttp ? "_blank" : undefined}
         rel={isHttp ? "noreferrer" : undefined}
         className={classes}
+        onClick={handleClick}
       >
         {children}
       </a>
@@ -48,7 +56,7 @@ export function CtaLink({
   }
 
   return (
-    <Link href={href} className={classes}>
+    <Link href={href} className={classes} onClick={handleClick}>
       {children}
     </Link>
   );

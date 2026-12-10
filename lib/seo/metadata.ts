@@ -9,6 +9,8 @@ type BuildMetadataOptions = {
   seo?: Seo | null;
   siteSettings?: SiteSettings | null;
   path?: string;
+  noIndex?: boolean;
+  robots?: Metadata["robots"];
 };
 
 export function buildMetadata({
@@ -18,6 +20,8 @@ export function buildMetadata({
   seo,
   siteSettings,
   path,
+  noIndex = false,
+  robots,
 }: BuildMetadataOptions): Metadata {
   const siteName = siteSettings?.siteName ?? "Oluworld Photography";
   const pageTitle = seo?.title ?? title ?? siteName;
@@ -33,6 +37,8 @@ export function buildMetadata({
     title: pageTitle,
     description: pageDescription,
     alternates: path ? { canonical: path } : undefined,
+    robots:
+      robots ?? (noIndex ? { index: false, follow: false } : undefined),
     openGraph: {
       title: openGraphTitle,
       description: pageDescription,

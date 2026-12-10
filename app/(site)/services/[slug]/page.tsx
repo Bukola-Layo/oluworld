@@ -5,10 +5,13 @@ import { Gallery } from "@/components/gallery/Gallery";
 import { Container } from "@/components/layout/Container";
 import { SanityImage } from "@/components/media/SanityImage";
 import { ClosingCta } from "@/components/sections/ClosingCta";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { SlideIn } from "@/components/ui/slide-in";
 import { getServiceBySlug, getServices, getSiteSettings } from "@/lib/sanity/data";
+import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { getSiteUrl } from "@/lib/utils/site";
 
 type ServicePageProps = {
   params: Promise<{ slug: string }>;
@@ -67,8 +70,22 @@ export default async function ServicePage({ params }: ServicePageProps) {
       : rawCta
     : { label: "Book a Session", href: "/book-a-session", visible: true };
 
+  const siteUrl = getSiteUrl();
+  const path = `/services/${slug}`;
+
   return (
     <>
+      <JsonLd data={serviceJsonLd({ siteUrl, service, path })} />
+      <JsonLd
+        data={breadcrumbJsonLd({
+          siteUrl,
+          items: [
+            { name: "Home", path: "/" },
+            { name: "Services", path: "/services" },
+            { name: service.title ?? "Service", path },
+          ],
+        })}
+      />
       <article>
         <Container className="pt-16 pb-10 sm:pt-24">
           <p className="text-stone text-[0.7rem] font-medium tracking-[0.3em] uppercase">

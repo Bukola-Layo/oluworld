@@ -11,6 +11,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     "Enter your private gallery code to view your photographs from Oluworld Photography.",
   path: "/client-gallery",
+  noIndex: true,
 });
 
 type CoverResult = {
