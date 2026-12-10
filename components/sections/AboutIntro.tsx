@@ -71,8 +71,7 @@ export function AboutIntro({
           <div className="border-ash/70 bg-card relative overflow-hidden border p-6 shadow-[0_18px_50px_-40px_rgba(28,27,25,0.35)] sm:p-10 lg:p-14">
             <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-16">
               <div>
-                <p className="flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.3em] text-[#d4af37] uppercase">
-                  <span aria-hidden="true" className="h-px w-8 bg-[#d4af37]/40" />
+                <p className="text-[0.7rem] font-medium tracking-[0.3em] text-[#d4af37] uppercase">
                   {eyebrow}
                 </p>
                 {heading ? (

@@ -47,8 +47,7 @@ export function SessionsWithOluworld({
       <Container>
         <div className="mb-10 flex flex-col gap-6 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
-            <p className="text-gold flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.3em] uppercase">
-              <span aria-hidden="true" className="bg-gold/60 h-px w-8" />
+            <p className="text-gold text-[0.7rem] font-medium tracking-[0.3em] uppercase">
               Book a session
             </p>
             <h2

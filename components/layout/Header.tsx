@@ -10,7 +10,7 @@ export function Header({ services }: { services?: ServiceLink[] }) {
       <Container className="grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-4">
         <Link
           href="/"
-          aria-label="Oluworld Photography — home"
+          aria-label="Oluworld Photography, home"
           className="inline-flex w-fit shrink-0 items-center transition-opacity hover:opacity-85 focus-visible:opacity-85"
         >
           <Image

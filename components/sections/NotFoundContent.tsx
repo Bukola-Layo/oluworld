@@ -6,7 +6,7 @@ export function NotFoundContent() {
     <section className="flex min-h-[70vh] items-center py-24">
       <Container>
         <p className="text-gold text-[0.7rem] font-medium tracking-[0.3em] uppercase">
-          404 — Not found
+          404 · Not found
         </p>
         <h1 className="font-display mt-5 max-w-2xl text-5xl leading-[0.95] tracking-tight text-balance sm:text-7xl">
           This page has moved out of frame.

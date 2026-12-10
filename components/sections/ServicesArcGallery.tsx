@@ -89,8 +89,7 @@ export function ServicesArcGallery({
       <Container className="pt-20 pb-9 sm:pt-24">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-xl">
-            <p className="text-gold flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.3em] uppercase">
-              <span aria-hidden="true" className="bg-gold/60 h-px w-8" />
+            <p className="text-gold text-[0.7rem] font-medium tracking-[0.3em] uppercase">
               Services
             </p>
             {heading ? (

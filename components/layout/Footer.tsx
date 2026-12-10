@@ -88,7 +88,7 @@ export async function Footer() {
           <div className="lg:col-span-5">
             <Link
               href="/"
-              aria-label={`${siteName} — home`}
+              aria-label={`${siteName}, home`}
               className="inline-flex items-center transition-opacity hover:opacity-85 focus-visible:opacity-85"
             >
               <Image

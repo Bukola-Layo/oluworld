@@ -44,8 +44,7 @@ export default async function BookASessionPage() {
     <>
       <section className="pt-16 pb-10 sm:pt-24 sm:pb-14">
         <Container className="max-w-4xl">
-          <p className="text-gold flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.3em] uppercase">
-            <span aria-hidden="true" className="bg-gold/60 h-px w-8" />
+          <p className="text-gold text-[0.7rem] font-medium tracking-[0.3em] uppercase">
             Book a Session
           </p>
           <h1 className="font-display mt-5 max-w-4xl text-5xl leading-[0.95] tracking-tight text-balance sm:text-6xl lg:text-7xl">
@@ -159,15 +158,14 @@ export default async function BookASessionPage() {
         <Container>
           <SlideIn>
             <div className="max-w-3xl">
-              <p className="text-gold flex items-center gap-3 text-[0.7rem] font-medium tracking-[0.3em] uppercase">
-                <span aria-hidden="true" className="bg-gold/60 h-px w-8" />
+              <p className="text-gold text-[0.7rem] font-medium tracking-[0.3em] uppercase">
                 Investment
               </p>
               <h2 className="font-display mt-5 text-4xl leading-tight tracking-tight text-balance sm:text-5xl">
                 Packages for every moment
               </h2>
               <p className="text-stone mt-5 max-w-2xl text-base leading-relaxed">
-                Choose a package that fits your session, then pick an available date in the calendar above. Prices are a guide — final details are confirmed during consultation.
+                Choose a package that fits your session, then pick an available date in the calendar above. Prices are a guide. Final details are confirmed during consultation.
               </p>
             </div>
           </SlideIn>

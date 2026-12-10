@@ -249,7 +249,7 @@ export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Prop
 
       {status === "success" ? (
         <p className="border-accent/40 bg-accent/10 text-fg border px-4 py-3 text-sm">
-          Thank you — your enquiry has been sent. I&apos;ll be in touch soon.
+          Thank you. Your enquiry has been sent. I&apos;ll be in touch soon.
           {whatsappUrl ? (
             <a href={whatsappUrl} target="_blank" rel="noreferrer" className="ml-2 underline">
               Message on WhatsApp instead
