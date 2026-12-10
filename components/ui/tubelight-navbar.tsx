@@ -32,7 +32,6 @@ export interface NavItem {
 interface NavBarProps {
   items: NavItem[];
   className?: string;
-  brand?: React.ReactNode;
   extra?: React.ReactNode;
 }
 
@@ -78,7 +77,7 @@ function ChevronIcon() {
   );
 }
 
-export function NavBar({ items, className, brand, extra }: NavBarProps) {
+export function NavBar({ items, className, extra }: NavBarProps) {
   const pathname = usePathname();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
 
@@ -90,15 +89,6 @@ export function NavBar({ items, className, brand, extra }: NavBarProps) {
       )}
     >
       <div className="border-ash/60 bg-card/80 flex max-w-[calc(100vw-1.5rem)] items-center gap-0 overflow-x-auto rounded-full border px-1 py-1 shadow-sm backdrop-blur-lg sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {brand ? (
-          <>
-            {brand}
-            <span
-              aria-hidden="true"
-              className="bg-ash/60 mx-1 h-6 w-px shrink-0"
-            />
-          </>
-        ) : null}
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =

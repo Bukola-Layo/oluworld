@@ -1,8 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
   NavBar,
@@ -139,26 +136,5 @@ export function PrimaryNav({ services }: { services?: ServiceLink[] }) {
     { name: "Contact", url: "/contact", icon: MailIcon },
   ];
 
-  return (
-    <NavBar
-      items={navItems}
-      brand={
-        <Link
-          href="/"
-          aria-label="Oluworld Photography — home"
-          className="inline-flex shrink-0 items-center px-1 transition-opacity hover:opacity-85 focus-visible:opacity-85"
-        >
-          <Image
-            src="/oluworld-logo.png"
-            alt="Oluworld Photography"
-            width={694}
-            height={531}
-            priority
-            className="h-6 w-auto sm:h-7"
-          />
-        </Link>
-      }
-      extra={<ThemeToggle />}
-    />
-  );
+  return <NavBar items={navItems} extra={<ThemeToggle />} />;
 }
