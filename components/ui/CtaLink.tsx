@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 type CtaLinkProps = {
   href?: string | null;
   children?: ReactNode;
-  variant?: "primary" | "secondary" | "light" | "light-outline";
+  variant?: "primary" | "secondary" | "light" | "light-outline" | "gold";
   className?: string;
 };
 
@@ -19,6 +19,7 @@ const variantClasses = {
   light: "bg-bone text-ink hover:bg-bone/85",
   "light-outline":
     "border border-bone/50 text-bone hover:border-bone hover:bg-bone/10",
+  gold: "bg-[#d4af37] text-ink hover:bg-[#c6a233] focus-visible:bg-[#c6a233]",
 } as const;
 
 export function CtaLink({

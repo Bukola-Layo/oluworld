@@ -73,7 +73,7 @@ export function HeroSection({
                 <CtaLink
                   key={`${cta.label}-${cta.href}`}
                   href={cta.href}
-                  variant={index === 0 ? "light" : "light-outline"}
+                  variant={index === 0 ? "gold" : "light-outline"}
                 >
                   {cta.label}
                 </CtaLink>
