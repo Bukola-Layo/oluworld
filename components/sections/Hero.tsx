@@ -52,7 +52,7 @@ export function HeroSection({
         aria-hidden="true"
         className="via-ink/15 to-ink/45 absolute inset-0 bg-gradient-to-b from-transparent"
       />
-      <div className="relative z-10 flex min-h-[100svh] flex-col justify-between pt-24 pb-10 sm:pt-28 sm:pb-12">
+      <div className="relative z-10 flex min-h-[100svh] flex-col justify-between pt-32 pb-10 sm:pt-36 sm:pb-12">
         <Container className="text-center">
           <h1
             id="home-hero-heading"

@@ -32,11 +32,12 @@ export interface NavItem {
 interface NavBarProps {
   items: NavItem[];
   className?: string;
+  brand?: React.ReactNode;
   extra?: React.ReactNode;
 }
 
 const itemBase =
-  "relative cursor-pointer rounded-full px-3 py-2 text-sm font-medium transition-colors sm:px-5";
+  "relative shrink-0 cursor-pointer rounded-full px-2 py-2 text-sm font-medium transition-colors sm:px-5";
 
 function ActiveIndicator() {
   return (
@@ -77,18 +78,27 @@ function ChevronIcon() {
   );
 }
 
-export function NavBar({ items, className, extra }: NavBarProps) {
+export function NavBar({ items, className, brand, extra }: NavBarProps) {
   const pathname = usePathname();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
 
   return (
     <div
       className={cn(
-        "fixed bottom-0 left-1/2 z-50 mb-6 -translate-x-1/2 sm:relative sm:bottom-auto sm:left-auto sm:mb-0 sm:translate-x-0",
+        "fixed inset-x-0 bottom-0 z-50 mb-6 flex justify-center sm:static sm:mb-0 sm:block",
         className,
       )}
     >
-      <div className="border-ash/60 bg-card/80 flex items-center gap-1 rounded-full border px-1 py-1 shadow-sm backdrop-blur-lg">
+      <div className="border-ash/60 bg-card/80 flex max-w-[calc(100vw-1.5rem)] items-center gap-0 overflow-x-auto rounded-full border px-1 py-1 shadow-sm backdrop-blur-lg sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {brand ? (
+          <>
+            {brand}
+            <span
+              aria-hidden="true"
+              className="bg-ash/60 mx-1 h-6 w-px shrink-0"
+            />
+          </>
+        ) : null}
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =

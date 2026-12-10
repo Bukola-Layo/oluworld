@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { TrackedAnchor } from "@/components/analytics/TrackedAnchor";
@@ -85,8 +86,18 @@ export async function Footer() {
       <Container>
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Link href="/" className="font-display text-2xl tracking-tight">
-              {siteName}
+            <Link
+              href="/"
+              aria-label={`${siteName} — home`}
+              className="inline-flex items-center transition-opacity hover:opacity-85 focus-visible:opacity-85"
+            >
+              <Image
+                src="/oluworld-logo.png"
+                alt={siteName}
+                width={694}
+                height={531}
+                className="h-16 w-auto sm:h-20"
+              />
             </Link>
             {description ? (
               <p className="text-bone/70 mt-4 max-w-sm text-sm leading-relaxed">

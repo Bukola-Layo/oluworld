@@ -58,9 +58,14 @@ export function PortfolioHero({
       >
         <div className="relative z-10 flex h-full flex-col justify-between pt-28 pb-10 sm:pt-32 sm:pb-14">
           <Container className="text-center">
-            <p className="text-bone/70 text-[0.7rem] font-medium tracking-[0.3em] uppercase">
-              Oluworld Photography
-            </p>
+            <Image
+              src="/oluworld-logo.png"
+              alt="Oluworld Photography"
+              width={694}
+              height={531}
+              priority
+              className="mx-auto h-12 w-auto sm:h-14"
+            />
             <h1 className="font-display mx-auto mt-5 max-w-3xl text-5xl leading-[0.95] tracking-tight text-balance text-bone sm:text-6xl lg:text-7xl">
               {title}
             </h1>

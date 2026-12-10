@@ -58,9 +58,13 @@ export default async function ClientGalleryAccessPage() {
             className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/10"
           />
           <div className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8">
-            <p className="font-display text-lg tracking-tight text-[#f6f5f3] sm:text-xl">
-              Oluworld Photography
-            </p>
+            <Image
+              src="/oluworld-logo.png"
+              alt="Oluworld Photography"
+              width={694}
+              height={531}
+              className="h-10 w-auto sm:h-12"
+            />
           </div>
         </div>
 
