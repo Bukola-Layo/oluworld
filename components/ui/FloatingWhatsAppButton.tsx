@@ -11,8 +11,12 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-export function FloatingWhatsAppButton() {
-  const href = getWhatsAppUrl();
+export function FloatingWhatsAppButton({
+  phoneNumber,
+}: {
+  phoneNumber?: string | null;
+}) {
+  const href = getWhatsAppUrl(undefined, phoneNumber);
   if (!href) return null;
 
   return (
@@ -23,8 +27,7 @@ export function FloatingWhatsAppButton() {
       onClick={() => track("whatsapp_click", { location: "floating" })}
       aria-label="Chat with us on WhatsApp"
       title="Chat with us on WhatsApp"
-      className="group fixed right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:scale-105 hover:shadow-[0_10px_28px_rgba(0,0,0,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] motion-reduce:transition-none print:hidden sm:right-6 sm:h-14 sm:w-14"
-      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
+      className="group fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:scale-105 hover:shadow-[0_10px_28px_rgba(0,0,0,0.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] motion-reduce:transition-none print:hidden sm:right-6 sm:bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] sm:h-14 sm:w-14"
     >
       <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-ink/90 px-3 py-2 text-[11px] font-medium tracking-wide text-bone opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
         Chat with us on WhatsApp

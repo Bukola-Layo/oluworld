@@ -88,7 +88,7 @@ export function NavBar({ items, className, extra }: NavBarProps) {
         className,
       )}
     >
-      <div className="border-ash/60 bg-card/80 flex max-w-[calc(100vw-1.5rem)] items-center gap-0 overflow-x-auto rounded-full border px-1 py-1 shadow-sm backdrop-blur-lg sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="border-ash/60 bg-card/80 flex max-w-[calc(100vw-1.5rem)] items-center gap-0 overflow-x-auto rounded-full border px-1 py-1 shadow-sm backdrop-blur-lg sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =

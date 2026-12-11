@@ -1,13 +1,16 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { FloatingWhatsAppButton } from "@/components/ui/FloatingWhatsAppButton";
-import { getServices } from "@/lib/sanity/data";
+import { getServices, getSiteSettings } from "@/lib/sanity/data";
 import { getImageUrl } from "@/lib/sanity/image";
 
 export default async function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const services = await getServices();
+  const [services, siteSettings] = await Promise.all([
+    getServices(),
+    getSiteSettings(),
+  ]);
   const serviceLinks = services
     .filter((service) => service.visible !== false)
     .map((service) => ({
@@ -30,7 +33,7 @@ export default async function SiteLayout({
         {children}
       </main>
       <Footer />
-      <FloatingWhatsAppButton />
+      <FloatingWhatsAppButton phoneNumber={siteSettings?.whatsappNumber} />
     </div>
   );
 }
