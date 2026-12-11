@@ -27,6 +27,7 @@ export interface NavItem {
   url: string;
   icon: React.ComponentType<NavIconProps>;
   items?: NavSubItem[];
+  cta?: boolean;
 }
 
 interface NavBarProps {
@@ -36,7 +37,7 @@ interface NavBarProps {
 }
 
 const itemBase =
-  "relative shrink-0 cursor-pointer rounded-full px-2 py-2 text-sm font-medium transition-colors sm:px-5";
+  "relative shrink-0 cursor-pointer rounded-full px-2 py-2.5 text-sm font-medium transition-colors sm:px-5";
 
 function ActiveIndicator() {
   return (
@@ -88,7 +89,7 @@ export function NavBar({ items, className, extra }: NavBarProps) {
         className,
       )}
     >
-      <div className="border-ash/60 bg-card/80 flex max-w-[calc(100vw-1.5rem)] items-center gap-0 overflow-x-auto rounded-full border px-1 py-1 shadow-sm backdrop-blur-lg sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible">
+      <div className="border-ash/60 bg-card/80 flex max-w-[calc(100vw-1.5rem)] items-center gap-0 overflow-x-auto rounded-full border px-1.5 py-1.5 shadow-sm backdrop-blur-lg sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -203,6 +204,24 @@ export function NavBar({ items, className, extra }: NavBarProps) {
                   ) : null}
                 </AnimatePresence>
               </div>
+            );
+          }
+
+          if (item.cta) {
+            return (
+              <Link
+                key={item.url}
+                href={item.url}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex shrink-0 items-center gap-2 rounded-full bg-[#d4af37] px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-[#c6a233] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-5",
+                )}
+              >
+                <span className="hidden md:inline">{item.name}</span>
+                <span className="md:hidden">
+                  <Icon size={18} strokeWidth={2.25} aria-hidden />
+                </span>
+              </Link>
             );
           }
 

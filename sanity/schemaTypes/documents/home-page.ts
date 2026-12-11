@@ -92,6 +92,43 @@ export const homePageType = defineType({
       validation: (Rule) => Rule.max(400),
     }),
     defineField({
+      name: "clientGalleryHeading",
+      title: "Client gallery heading",
+      type: "string",
+      description: "Heading for the client gallery section on the homepage.",
+      validation: (Rule) => Rule.max(120),
+    }),
+    defineField({
+      name: "clientGalleryBody",
+      title: "Client gallery text",
+      type: "text",
+      rows: 3,
+      description: "Short text shown beside the client gallery images.",
+      validation: (Rule) => Rule.max(400),
+    }),
+    defineField({
+      name: "clientGalleryImages",
+      title: "Client gallery images",
+      type: "array",
+      description: "Add up to 3 images for the client gallery section on the homepage.",
+      options: { layout: "grid" },
+      of: [
+        defineArrayMember({
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              title: "Alt text",
+              type: "string",
+              validation: (Rule) => Rule.max(200),
+            }),
+          ],
+        }),
+      ],
+      validation: (Rule) => Rule.max(3),
+    }),
+    defineField({
       name: "faqHeading",
       title: "FAQ heading",
       type: "string",

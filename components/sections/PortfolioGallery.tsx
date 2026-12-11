@@ -36,7 +36,7 @@ const gridVariants: Variants = {
 };
 
 const tileVariants: Variants = {
-  hidden: { opacity: 0, y: 28, scale: 0.94 },
+  hidden: { opacity: 0, y: 28, scale: 0.98 },
   show: {
     opacity: 1,
     y: 0,
@@ -70,10 +70,7 @@ export function PortfolioGallery({
     );
   }, [allProjects, activeSlug]);
 
-  const sections: ProjectSummary[][] = [];
-  for (let i = 0; i < visibleProjects.length; i += 5) {
-    sections.push(visibleProjects.slice(i, i + 5));
-  }
+  const displayProjects = visibleProjects.slice(0, 4);
 
   const nav =
     categories && categories.length > 0 ? (
@@ -91,67 +88,64 @@ export function PortfolioGallery({
   }
 
   return (
-    <section className={cn("py-12 sm:py-16", className)}>
+    <section className={cn("bg-black py-16 text-bone sm:py-24", className)}>
       <Container>
-        <div className="mb-10 flex flex-col gap-6 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-3xl">
-            <h2 className="font-display text-4xl leading-tight tracking-tight text-balance sm:text-5xl">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+          <div>
+            <p className="text-gold text-[11px] font-medium tracking-[0.22em] uppercase">
+              Portfolio
+            </p>
+            <h2 className="font-display mt-4 max-w-xl text-4xl leading-tight tracking-tight text-balance sm:text-5xl lg:text-6xl">
               {title}
             </h2>
             {description ? (
-              <p className="text-stone mt-4 max-w-2xl text-sm leading-relaxed sm:text-base">
+              <p className="text-bone/75 mt-5 max-w-xl text-sm leading-relaxed sm:text-base">
                 {description}
               </p>
             ) : null}
+            {nav ? <div className="mt-8">{nav}</div> : null}
+            <Link
+              href="/portfolio"
+              className="text-bone mt-8 inline-flex items-center gap-2 text-sm font-medium tracking-wide underline decoration-bone/35 underline-offset-4 transition-colors hover:decoration-gold"
+            >
+              View full portfolio
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </Link>
           </div>
-          {nav ? <div className="sm:ml-auto">{nav}</div> : null}
+
+          {visibleProjects.length === 0 ? (
+            <p className="text-bone/70 text-sm">No projects in this category yet.</p>
+          ) : (
+            <motion.div
+              key={activeSlug ?? "all"}
+              variants={gridVariants}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: "-60px" }}
+              className="grid grid-cols-1 gap-5 sm:grid-cols-2"
+            >
+              {displayProjects.map((project, index) => (
+                <GalleryTile
+                  key={project._id ?? project.slug ?? index}
+                  project={project}
+                  priority={index < 2}
+                />
+              ))}
+            </motion.div>
+          )}
         </div>
-
-        {visibleProjects.length === 0 ? (
-          <p className="text-stone text-sm">
-            No projects in this category yet.
-          </p>
-        ) : (
-          <div className="space-y-3 sm:space-y-5">
-            {sections.map((section, sectionIndex) => {
-              const featured = section[0];
-              const gridItems = section.slice(1);
-
-              return (
-                <motion.div
-                  key={`${activeSlug ?? "all"}-${sectionIndex}`}
-                  variants={gridVariants}
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, margin: "-60px" }}
-                  className="grid gap-3 sm:gap-5 md:grid-cols-2"
-                >
-                  {featured ? (
-                    <GalleryTile
-                      project={featured}
-                      priority={sectionIndex === 0}
-                      featured
-                    />
-                  ) : null}
-                  <div
-                    className={cn(
-                      "grid grid-cols-2 gap-3 sm:gap-5 md:h-full",
-                      gridItems.length > 2 ? "grid-rows-2" : "grid-rows-1",
-                    )}
-                  >
-                    {gridItems.map((project, itemIndex) => (
-                      <GalleryTile
-                        key={project._id ?? project.slug ?? itemIndex}
-                        project={project}
-                        priority={sectionIndex === 0 && itemIndex < 2}
-                      />
-                    ))}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        )}
       </Container>
     </section>
   );
@@ -160,52 +154,48 @@ export function PortfolioGallery({
 function GalleryTile({
   project,
   priority = false,
-  featured = false,
 }: {
   project: ProjectSummary;
   priority?: boolean;
-  featured?: boolean;
 }) {
+  const label = project.category?.title ?? project.title;
+
   return (
-    <motion.div
-      variants={tileVariants}
-      className={cn(
-        "relative w-full",
-        featured ? "aspect-[4/5]" : "aspect-square md:aspect-auto md:h-full",
-      )}
-    >
+    <motion.div variants={tileVariants} className="relative w-full">
       <Link
         href={projectHref(project)}
-        className="group relative block h-full w-full overflow-hidden"
+        className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl"
         aria-label={`View ${project.title}`}
       >
         <SanityImage
           image={project.coverImage}
           alt={project.coverImage?.alt ?? project.title ?? ""}
-          sizes={
-            featured
-              ? "(min-width: 768px) 50vw, 100vw"
-              : "(min-width: 768px) 25vw, 50vw"
-          }
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
           fill
           fit="cover"
           priority={priority}
-          className="transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transform-none"
+          className="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-black/20"
         />
-        <div className="absolute inset-x-0 bottom-0 translate-y-3 p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:p-5">
-          {project.category?.title ? (
-            <p className="text-bone/75 text-[0.65rem] font-medium tracking-[0.2em] uppercase">
-              {project.category.title}
-            </p>
-          ) : null}
-          <p className="font-display mt-2 text-xl leading-tight text-bone sm:text-2xl">
-            {project.title}
-          </p>
-        </div>
+        <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-bone/92 px-4 py-2 text-xs font-medium tracking-wide text-ink shadow-sm backdrop-blur-sm transition-transform duration-300 group-hover:scale-[0.98] sm:text-sm">
+          {label}
+          <svg
+            aria-hidden="true"
+            className="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M7 17 17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </span>
       </Link>
     </motion.div>
   );

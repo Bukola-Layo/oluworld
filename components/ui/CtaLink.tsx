@@ -14,7 +14,7 @@ type CtaLinkProps = {
 
 const variantClasses = {
   primary:
-    "bg-ink text-bone hover:bg-accent focus-visible:bg-accent dark:bg-bone dark:text-ink dark:hover:bg-accent dark:hover:text-bone dark:focus-visible:bg-accent dark:focus-visible:text-bone",
+    "bg-[#d4af37] text-ink hover:bg-[#c6a233] focus-visible:bg-[#c6a233]",
   secondary: "border border-ash text-fg hover:border-fg",
   light: "bg-bone text-ink hover:bg-bone/85",
   "light-outline":

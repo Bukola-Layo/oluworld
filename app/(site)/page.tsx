@@ -2,10 +2,11 @@ import type { PortableTextBlock } from "@portabletext/types";
 
 import { Container } from "@/components/layout/Container";
 import { AboutIntro } from "@/components/sections/AboutIntro";
+import { AwardsMarquee } from "@/components/sections/AwardsMarquee";
 import { ClosingCta } from "@/components/sections/ClosingCta";
+import { ClientGalleryPromo } from "@/components/sections/ClientGalleryPromo";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { HeroSection } from "@/components/sections/Hero";
-import { PortfolioGallery } from "@/components/sections/PortfolioGallery";
 import { ScrollExpansionMedia } from "@/components/sections/ScrollExpansionMedia";
 import { ServicesArcGallery } from "@/components/sections/ServicesArcGallery";
 import { TestimonialsSection } from "@/components/sections/Testimonials";
@@ -27,6 +28,7 @@ import {
   getProjects,
   getServices,
   getSiteSettings,
+  getTestimonials,
 } from "@/lib/sanity/data";
 import type { HomePage as HomePageData, SanityImage } from "@/lib/sanity/types";
 
@@ -69,16 +71,18 @@ function getCorridorImages(homePage: HomePageData): SanityImage[] {
 }
 
 export default async function HomePage() {
-  const [homePage, siteSettings, services, testimonials, aboutPage, projects, categories] =
+  const [homePage, siteSettings, services, testimonials, featuredTestimonials, aboutPage, projects, categories] =
     await Promise.all([
       getHomePage(),
       getSiteSettings(),
       getServices(),
+      getTestimonials(),
       getFeaturedTestimonials(),
       getAboutPage(),
       getProjects(),
       getCategories(),
     ]);
+  const visibleTestimonials = testimonials.length > 0 ? testimonials : featuredTestimonials;
 
   if (!homePage) {
     return (
@@ -97,16 +101,6 @@ export default async function HomePage() {
 
   const visibility = homePage.sectionVisibility;
   const corridorImages = getCorridorImages(homePage);
-  const featuredWorkProjects = (() => {
-    const picks = [...(homePage.featuredProjects ?? []), ...projects];
-    const seen = new Set<string>();
-    return picks.filter((project) => {
-      const key = project._id ?? `${project.category?.slug ?? ""}-${project.slug ?? ""}`;
-      if (!project.slug || !project.coverImage || !key || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).slice(0, 10);
-  })();
 
   const hero = homePage.hero;
   const aboutHeading = homePage.aboutPreviewHeading ?? aboutPage?.introHeadline;
@@ -174,6 +168,14 @@ export default async function HomePage() {
       <JsonLd data={websiteJsonLd({ siteUrl, siteSettings })} />
       {faqData ? <JsonLd data={faqData} /> : null}
       <HeroSection hero={homePage.hero} corridorImages={corridorImages} />
+      <AwardsMarquee
+        items={[
+          "2021 — Awarded The Iconic Documentary Photographer of the Year under the Oluworld Photography brand",
+          "Nationwide — Oluworld Photography has rendered services in not less than one-third of states across Nigeria",
+          "2022 — Nominated as Prominent Photographer of the Year by O2ace",
+          "2024 — Outstanding Event Photography Award, Ibadan Market Square",
+        ]}
+      />
       <AboutIntro
         heading={aboutHeading}
         body={aboutBody}
@@ -199,19 +201,38 @@ export default async function HomePage() {
           images={corridorImages}
         />
       ) : null}
-      {visibility?.showFeaturedProjects !== false ? (
-        <PortfolioGallery
-          title={
-            homePage.introHeading ?? siteSettings?.siteName ?? "Selected work"
-          }
-          description={homePage.introBody}
-          projects={featuredWorkProjects}
-          className="bg-[#fffae5] dark:bg-paper"
-        />
-      ) : null}
-      {visibility?.showTestimonials === true ? (
-        <TestimonialsSection testimonials={testimonials} />
-      ) : null}
+      <ClientGalleryPromo
+        heading={
+          homePage.clientGalleryHeading ??
+          homePage.introHeading ??
+          "Your story, seen and preserved with intention"
+        }
+        body={
+          homePage.clientGalleryBody ??
+          homePage.introBody ??
+          "Open the link we send you and your photos are right there. Enter your gallery code to view, favourite, and relive your moments."
+        }
+        images={(() => {
+          const pool: Array<SanityImage | null | undefined> = [
+            ...(homePage.clientGalleryImages ?? []),
+            ...projects.map((project) => project.coverImage),
+            ...categories.map((category) => category.coverImage),
+            ...(homePage.featuredProjects ?? []).map((project) => project.coverImage),
+            ...(homePage.featuredCategories ?? []).map((category) => category.coverImage),
+            ...(homePage.hero?.streamImages ?? []),
+            homePage.aboutPreviewImage,
+          ];
+          const seen = new Set<string>();
+          return pool
+            .filter((image): image is SanityImage => {
+              const id = image?.asset?._id ?? image?.asset?.url;
+              if (!id || seen.has(id)) return false;
+              seen.add(id);
+              return true;
+            })
+            .slice(0, 3);
+        })()}
+      />
       {visibility?.showFaqs !== false ? (
         <FaqSection
           heading={homePage.faqHeading}
@@ -221,6 +242,9 @@ export default async function HomePage() {
           }
           faqs={homePage.faqs}
         />
+      ) : null}
+      {visibility?.showTestimonials !== false ? (
+        <TestimonialsSection testimonials={visibleTestimonials} />
       ) : null}
       <ClosingCta cta={homePage.finalCta} siteSettings={siteSettings} />
     </>

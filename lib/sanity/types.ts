@@ -131,6 +131,9 @@ export type HomePage = {
   aboutPreviewImage?: SanityImage | null;
   servicesIntroHeading?: string | null;
   servicesIntroBody?: string | null;
+  clientGalleryHeading?: string | null;
+  clientGalleryBody?: string | null;
+  clientGalleryImages?: SanityImage[] | null;
   faqHeading?: string | null;
   faqIntro?: string | null;
   faqImage?: SanityImage | null;

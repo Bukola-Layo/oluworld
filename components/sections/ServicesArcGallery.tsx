@@ -1,28 +1,14 @@
-"use client";
+import Link from "next/link";
 
-import { useSyncExternalStore } from "react";
 import { Container } from "@/components/layout/Container";
 import { CtaLink } from "@/components/ui/CtaLink";
-import { ArcGallery, type ArcItem } from "@/components/ui/arc-gallery";
+import { SanityImage } from "@/components/media/SanityImage";
 import { getImageUrl } from "@/lib/sanity/image";
 import type {
   SanityImage as SanityImageType,
   Service,
 } from "@/lib/sanity/types";
 import { cn } from "@/lib/utils/cn";
-
-function subscribe(onChange: () => void) {
-  const root = document.documentElement;
-  const obs = new MutationObserver(onChange);
-  obs.observe(root, { attributes: true, attributeFilter: ["class"] });
-  return () => obs.disconnect();
-}
-function getSnapshot() {
-  return document.documentElement.classList.contains("dark");
-}
-function getServerSnapshot() {
-  return true;
-}
 
 type ServicesArcGalleryProps = {
   heading?: string | null;
@@ -32,32 +18,51 @@ type ServicesArcGalleryProps = {
   className?: string;
 };
 
+type ServiceTile = {
+  key: string;
+  title: string;
+  summary?: string | null;
+  href: string;
+  image: SanityImageType;
+};
+
+const BENTO_LAYOUT = [
+  "md:col-span-2 md:row-span-2 md:row-start-1 md:col-start-1",
+  "md:col-span-1 md:row-span-1 md:row-start-1 md:col-start-3",
+  "md:col-span-1 md:row-span-1 md:row-start-2 md:col-start-3",
+  "md:col-span-1 md:row-span-1 md:row-start-3 md:col-start-1",
+  "md:col-span-1 md:row-span-1 md:row-start-3 md:col-start-2",
+  "md:col-span-1 md:row-span-1 md:row-start-3 md:col-start-3",
+];
+
 function buildItems(
   services: Service[] | null | undefined,
   images: SanityImageType[] | null | undefined,
-): ArcItem[] {
+): ServiceTile[] {
   const visibleServices = (services ?? []).filter(
     (service) => service.visible !== false && service.title,
   );
-  const fallbackImages = (images ?? []).filter(
-    (image) => image.asset?._id || image.asset?.url,
+  const fallbackImages = (images ?? []).filter((image) =>
+    Boolean(getImageUrl(image)),
   );
 
   return visibleServices.flatMap((service, index) => {
     const image =
-      getImageUrl(service.coverImage) ??
-      getImageUrl(
-        fallbackImages[index % Math.max(fallbackImages.length, 1)] ?? null,
-      );
+      (service.coverImage && getImageUrl(service.coverImage)
+        ? service.coverImage
+        : null) ??
+      fallbackImages[index % Math.max(fallbackImages.length, 1)] ??
+      null;
 
     if (!image) return [];
 
     return [
       {
-        image,
+        key: service._id ?? service.slug ?? String(index),
         title: service.title as string,
-        caption: service.summary ?? undefined,
-        href: "/services",
+        summary: service.summary,
+        href: service.slug ? `/services/${service.slug}` : "/services",
+        image,
       },
     ];
   });
@@ -70,8 +75,7 @@ export function ServicesArcGallery({
   images,
   className,
 }: ServicesArcGalleryProps) {
-  const items = buildItems(services, images);
-  const isDark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const items = buildItems(services, images).slice(0, 6);
 
   if (items.length === 0) return null;
 
@@ -80,70 +84,79 @@ export function ServicesArcGallery({
       id="services"
       aria-labelledby={heading ? "services-preview-heading" : undefined}
       aria-label={heading ? undefined : "Photography services"}
-      className={cn(
-        "transition-colors duration-200",
-        isDark ? "bg-ink text-bone" : "bg-paper text-fg",
-        className,
-      )}
+      className={cn("bg-paper text-fg py-20 sm:py-24", className)}
     >
-      <Container className="pt-20 pb-9 sm:pt-24">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-xl">
+      <Container>
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-3xl">
             <p className="text-gold text-[0.7rem] font-medium tracking-[0.3em] uppercase">
               Services
             </p>
             {heading ? (
               <h2
                 id="services-preview-heading"
-                className="font-display mt-4 max-w-xl text-3xl leading-tight tracking-tight text-balance sm:text-4xl lg:text-5xl"
+                className="font-display mt-4 max-w-3xl text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
               >
                 {heading}
               </h2>
             ) : null}
             {body ? (
-              <p
-                className={cn(
-                  "mt-4 max-w-md text-sm leading-relaxed whitespace-pre-line",
-                  isDark ? "text-bone/75" : "text-stone",
-                )}
-              >
+              <p className="text-stone mt-4 max-w-lg text-sm leading-relaxed whitespace-pre-line sm:text-base">
                 {body}
               </p>
             ) : null}
           </div>
-          <div className="flex flex-col items-start gap-3 sm:items-end">
-            <CtaLink href="/services" variant={isDark ? "light-outline" : "secondary"}>
-              View all services
-            </CtaLink>
-            <span
+          <CtaLink href="/services" variant="gold">
+            View all services
+          </CtaLink>
+        </div>
+
+        <div className="mt-10 grid auto-rows-[220px] grid-cols-1 gap-4 sm:auto-rows-[240px] md:grid-flow-dense md:grid-cols-3 md:auto-rows-[210px] lg:auto-rows-[240px]">
+          {items.map((item, index) => (
+            <Link
+              key={item.key}
+              href={item.href}
               className={cn(
-                "text-[0.7rem] font-medium tracking-[0.3em] uppercase",
-                isDark ? "text-bone/50" : "text-stone",
+                "group relative overflow-hidden rounded-2xl bg-ash/20",
+                BENTO_LAYOUT[index] ?? "md:col-span-1 md:row-span-1",
               )}
             >
-              Scroll or drag
-            </span>
-          </div>
+              <SanityImage
+                image={item.image}
+                alt={item.title}
+                fill
+                sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
+                className="object-cover transition duration-500 ease-out group-hover:scale-[1.03] md:grayscale md:group-hover:grayscale-0 motion-reduce:transition-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                <p className="font-display text-base leading-tight tracking-tight text-bone">
+                  {item.title}
+                </p>
+                <span className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.18em] text-bone/85 uppercase">
+                  Explore
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </Container>
-      <ArcGallery
-        items={items}
-        ratio={0.8}
-        accent="#d4af37"
-        ink={isDark ? "rgba(246,245,243,0.7)" : "rgba(28,27,25,0.72)"}
-        titleWeight={500}
-        captionWeight={400}
-        cursor={
-          <span
-            className={cn(
-              "flex h-16 w-16 items-center justify-center rounded-full text-xs font-semibold tracking-wide shadow-[0_16px_36px_-12px_rgba(0,0,0,0.35)]",
-              isDark ? "bg-bone text-ink" : "bg-ink text-bone",
-            )}
-          >
-            View
-          </span>
-        }
-      />
     </section>
   );
 }

@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { Container } from "@/components/layout/Container";
-import { SanityImage } from "@/components/media/SanityImage";
 import type { FaqItem, SanityImage as SanityImageType } from "@/lib/sanity/types";
 import { cn } from "@/lib/utils/cn";
 
@@ -16,13 +15,12 @@ type FaqSectionProps = {
 };
 
 export function FaqSection({
-  heading = "Looking for answers?",
+  heading = "Frequently Asked Questions",
   intro,
-  image,
   faqs,
   className,
 }: FaqSectionProps) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const visibleFaqs = (faqs ?? []).filter(
     (item) => item.question && item.answer,
   );
@@ -33,103 +31,84 @@ export function FaqSection({
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className={cn("py-20 sm:py-28", className)}
+      className={cn("bg-paper text-fg py-20 sm:py-28", className)}
     >
-      <Container>
-        <div className="flex flex-col items-center justify-center gap-10 md:flex-row md:items-start md:gap-14">
-          {image ? (
-            <div className="bg-ash/30 relative aspect-[4/5] w-full max-w-md shrink-0 overflow-hidden rounded-2xl">
-              <SanityImage
-                image={image}
-                alt={image.alt ?? heading ?? "Frequently asked questions"}
-                sizes="(min-width: 768px) 448px, 100vw"
-                fill
-                fit="cover"
-                objectPosition={image.hotspot ? undefined : "50% 15%"}
-              />
-            </div>
-          ) : null}
-
-          <div className="w-full max-w-xl">
-            <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">
-              FAQ&apos;s
+      <Container className="max-w-4xl">
+        <div className="text-center">
+          <p className="text-gold text-[11px] font-medium tracking-[0.22em] uppercase">
+            FAQs
+          </p>
+          <h2
+            id="faq-heading"
+            className="font-display mt-4 text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl"
+          >
+            {heading}
+          </h2>
+          {intro ? (
+            <p className="text-stone mx-auto mt-4 max-w-2xl text-sm leading-relaxed sm:text-base">
+              {intro}
             </p>
-            <h2
-              id="faq-heading"
-              className="font-display mt-2 text-3xl leading-tight tracking-tight text-balance sm:text-4xl lg:text-5xl"
-            >
-              {heading}
-            </h2>
-            {intro ? (
-              <p className="text-stone mt-3 text-sm leading-relaxed sm:text-base">
-                {intro}
-              </p>
-            ) : null}
+          ) : null}
+        </div>
 
-            <div className="mt-6">
-              {visibleFaqs.map((faq, index) => {
-                const isOpen = openIndex === index;
-                const buttonId = `faq-trigger-${index}`;
-                const panelId = `faq-panel-${index}`;
+        <div className="mt-12">
+          {visibleFaqs.map((faq, index) => {
+            const isOpen = openIndex === index;
+            const buttonId = `faq-trigger-${index}`;
+            const panelId = `faq-panel-${index}`;
 
-                return (
-                  <div
-                    key={faq._key ?? `${faq.question}-${index}`}
-                    className="border-ash/70 border-b py-4"
+            return (
+              <div
+                key={faq._key ?? `${faq.question}-${index}`}
+                className="border-ash/60 border-b"
+              >
+                <button
+                  id={buttonId}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => setOpenIndex(isOpen ? null : index)}
+                  className="flex w-full cursor-pointer items-start justify-between gap-6 py-6 text-left"
+                >
+                  <span className="text-fg font-display text-xl leading-snug sm:text-2xl">
+                    {faq.question}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-stone mt-1 flex h-6 w-6 shrink-0 items-center justify-center"
                   >
-                    <button
-                      id={buttonId}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      className="h-5 w-5"
                     >
-                      <span className="text-fg text-base font-medium">
-                        {faq.question}
-                      </span>
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 18 18"
-                        fill="none"
-                        aria-hidden="true"
-                        className={cn(
-                          "text-stone shrink-0 transition-transform duration-300 motion-reduce:transition-none",
-                          isOpen && "rotate-180",
-                        )}
-                      >
-                        <path
-                          d="m4.5 7.2 3.793 3.793a1 1 0 0 0 1.414 0L13.5 7.2"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
-                    <div
-                      id={panelId}
-                      role="region"
-                      aria-labelledby={buttonId}
-                      className={cn(
-                        "grid transition-all duration-300 ease-in-out motion-reduce:transition-none",
-                        isOpen
-                          ? "grid-rows-[1fr] pt-3 opacity-100"
-                          : "grid-rows-[0fr] opacity-0",
-                      )}
-                    >
-                      <div className="overflow-hidden">
-                        <p className="text-stone text-sm leading-relaxed">
-                          {faq.answer}
-                        </p>
-                      </div>
-                    </div>
+                      <path d="M12 5v14" className={cn("origin-center transition-transform duration-300 motion-reduce:transition-none", isOpen && "scale-y-0")} />
+                      <path d="M5 12h14" />
+                    </svg>
+                  </span>
+                </button>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  className={cn(
+                    "grid transition-all duration-300 ease-in-out motion-reduce:transition-none",
+                    isOpen
+                      ? "grid-rows-[1fr] pb-6 opacity-100"
+                      : "grid-rows-[0fr] opacity-0",
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <p className="text-stone max-w-3xl text-sm leading-relaxed sm:text-base">
+                      {faq.answer}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </Container>
     </section>

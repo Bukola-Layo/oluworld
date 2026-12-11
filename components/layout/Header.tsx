@@ -7,7 +7,7 @@ import { PrimaryNav, type ServiceLink } from "@/components/layout/PrimaryNav";
 export function Header({ services }: { services?: ServiceLink[] }) {
   return (
     <header className="relative z-40">
-      <Container className="grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <Container className="flex h-24 items-center justify-between gap-4">
         <Link
           href="/"
           aria-label="Oluworld Photography, home"
@@ -22,10 +22,9 @@ export function Header({ services }: { services?: ServiceLink[] }) {
             className="h-14 w-auto sm:h-16"
           />
         </Link>
-        <div className="flex justify-center">
+        <div className="flex justify-end">
           <PrimaryNav services={services} />
         </div>
-        <div aria-hidden="true" />
       </Container>
     </header>
   );

@@ -23,11 +23,10 @@
   --color-card: #ffffff;
 
   --font-display:
-    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
+    var(--font-cormorant), "Times New Roman", Georgia, serif;
   --font-sans:
-    "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    sans-serif;
+    var(--font-montserrat), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
 }
 
 html {

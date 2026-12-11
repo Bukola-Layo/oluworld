@@ -132,7 +132,7 @@ export function PrimaryNav({ services }: { services?: ServiceLink[] }) {
       items: serviceItems,
     },
     { name: "Client Gallery", url: "/client-gallery", icon: GalleryLockIcon },
-    { name: "Book a Session", url: "/book-a-session", icon: CalendarIcon },
+    { name: "Book a Session", url: "/book-a-session", icon: CalendarIcon, cta: true },
     { name: "Contact", url: "/contact", icon: MailIcon },
   ];
 

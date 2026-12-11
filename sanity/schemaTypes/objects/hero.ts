@@ -20,44 +20,11 @@ export const heroType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: "desktopImage",
-      title: "Desktop image",
-      type: "image",
-      description:
-        "Use a large landscape image around 2400px wide. JPG, PNG, WebP, or AVIF. Set the focal point if the subject could be cropped.",
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: "alt",
-          title: "Alt text",
-          type: "string",
-          description:
-            "Describe the image for screen readers. Write 'Decorative' if it carries no information.",
-          validation: (Rule) => Rule.required().max(200),
-        }),
-      ],
-      hidden: ({ parent }) => parent?.mediaType !== "image",
-      validation: (Rule) =>
-        Rule.custom((value, context) => {
-          const parent = context.parent as
-            | { mediaType?: string; streamImages?: unknown[] }
-            | undefined;
-          if (
-            parent?.mediaType === "image" &&
-            !value &&
-            (!parent.streamImages || parent.streamImages.length === 0)
-          ) {
-            return "Add stream images or a desktop image for an image hero.";
-          }
-          return true;
-        }),
-    }),
-    defineField({
       name: "streamImages",
-      title: "Hero image stream",
+      title: "Hero slideshow images",
       type: "array",
       description:
-        "Upload multiple images (up to 12) for the 3D endless image stream hero. Portrait or 3:4 images work best.",
+        "Upload about 4 images for the hero slideshow. Landscape images around 2400px wide work best. Use the focal point to control cropping.",
       options: { layout: "grid" },
       of: [
         defineArrayMember({
@@ -76,14 +43,26 @@ export const heroType = defineType({
         }),
       ],
       hidden: ({ parent }) => parent?.mediaType !== "image",
-      validation: (Rule) => Rule.max(12),
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const parent = context.parent as { mediaType?: string } | undefined;
+          if (parent?.mediaType === "image") {
+            if (!Array.isArray(value) || value.length === 0) {
+              return "Add 1 to 4 slideshow images for the image hero.";
+            }
+            if (value.length > 4) {
+              return "Use up to 4 slideshow images.";
+            }
+          }
+          return true;
+        }),
     }),
     defineField({
-      name: "mobileImage",
-      title: "Mobile image (optional)",
+      name: "desktopImage",
+      title: "Desktop image (legacy fallback)",
       type: "image",
       description:
-        "Optional portrait crop around 1200px tall. Leave empty to use the desktop image.",
+        "Optional fallback image used only if no slideshow images are added.",
       options: { hotspot: true },
       fields: [
         defineField({
@@ -92,7 +71,26 @@ export const heroType = defineType({
           type: "string",
           description:
             "Describe the image for screen readers. Write 'Decorative' if it carries no information.",
-          validation: (Rule) => Rule.required().max(200),
+          validation: (Rule) => Rule.max(200),
+        }),
+      ],
+      hidden: ({ parent }) => parent?.mediaType !== "image",
+    }),
+    defineField({
+      name: "mobileImage",
+      title: "Mobile image (legacy fallback)",
+      type: "image",
+      description:
+        "Optional fallback image used only if no slideshow images are added.",
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alt text",
+          type: "string",
+          description:
+            "Describe the image for screen readers. Write 'Decorative' if it carries no information.",
+          validation: (Rule) => Rule.max(200),
         }),
       ],
       hidden: ({ parent }) => parent?.mediaType !== "image",

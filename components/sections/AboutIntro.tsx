@@ -77,7 +77,7 @@ export function AboutIntro({
                 {heading ? (
                   <h2
                     id="about-intro-heading"
-                    className="font-display mt-5 max-w-xl text-4xl leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl"
+                    className="font-display mt-5 max-w-xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
                   >
                     {heading}
                   </h2>
