@@ -1,9 +1,12 @@
+import { ADDITIONAL_SERVICES } from "@/lib/content/services";
+import { siteContent } from "@/lib/content/site";
 import { sanityFetch } from "./client";
 import { queries, SANITY_TAGS, withSanityTags } from "./queries";
 import type {
   AboutPage,
   Article,
   Category,
+  CategoryReference,
   Client,
   GalleryItem,
   HomePage,
@@ -13,6 +16,7 @@ import type {
   Service,
   SiteSettings,
   Testimonial,
+  WorkImage,
 } from "./types";
 
 export type HomeMedia = {
@@ -139,6 +143,63 @@ export async function getProjects(
   });
 }
 
+type WorkProjectRow = {
+  _id?: string;
+  title?: string | null;
+  slug?: string | null;
+  category?: CategoryReference | null;
+  coverImage?: SanityImage | null;
+  gallery?: Array<{
+    _key?: string;
+    image?: SanityImage | null;
+    imageAlt?: string | null;
+  }> | null;
+};
+
+export async function getWorkImages(): Promise<WorkImage[]> {
+  const projects = await sanityFetch<WorkProjectRow[]>({
+    query: queries.workImagesQuery,
+    tags: withSanityTags(SANITY_TAGS.project, SANITY_TAGS.category),
+    fallback: [],
+  });
+
+  const images: WorkImage[] = [];
+  const seen = new Set<string>();
+
+  for (const project of projects) {
+    const category = project.category ?? null;
+    const addImage = (
+      image: SanityImage | null | undefined,
+      key: string,
+      alt?: string | null,
+    ) => {
+      const assetId = image?.asset?._id;
+      if (!image || !assetId || seen.has(assetId)) return;
+      seen.add(assetId);
+      images.push({
+        _key: key,
+        image,
+        alt: alt ?? image.alt ?? project.title ?? null,
+        category,
+        projectTitle: project.title ?? null,
+        projectSlug: project.slug ?? null,
+      });
+    };
+
+    const projectKey = project._id ?? project.slug ?? "project";
+    addImage(project.coverImage, `${projectKey}-cover`, project.coverImage?.alt);
+    for (const item of project.gallery ?? []) {
+      addImage(
+        item.image,
+        `${projectKey}-${item._key ?? images.length}`,
+        item.imageAlt ?? item.image?.alt,
+      );
+    }
+  }
+
+  return images;
+}
+
 export async function getFeaturedProjects(): Promise<ProjectSummary[]> {
   return sanityFetch<ProjectSummary[]>({
     query: queries.featuredProjectsQuery,
@@ -189,29 +250,52 @@ export async function getRelatedProjects(options: {
   });
 }
 
+function withAdditionalServices(services: Service[]): Service[] {
+  const existingSlugs = new Set(
+    services.flatMap((service) => (service.slug ? [service.slug] : [])),
+  );
+  const extras = ADDITIONAL_SERVICES.filter(
+    (service) => service.slug && !existingSlugs.has(service.slug),
+  );
+
+  return [...services, ...extras].sort(
+    (a, b) =>
+      (a.order ?? 100) - (b.order ?? 100) ||
+      (a.title ?? "").localeCompare(b.title ?? ""),
+  );
+}
+
 export async function getServices(): Promise<Service[]> {
-  return sanityFetch<Service[]>({
+  const services = await sanityFetch<Service[]>({
     query: queries.servicesQuery,
     tags: withSanityTags(SANITY_TAGS.service),
     fallback: [],
   });
+
+  return withAdditionalServices(services);
 }
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
-  return sanityFetch<Service | null>({
+  const service = await sanityFetch<Service | null>({
     query: queries.serviceBySlugQuery,
     params: { slug },
     tags: withSanityTags(SANITY_TAGS.service),
     fallback: null,
   });
+
+  return (
+    service ?? ADDITIONAL_SERVICES.find((item) => item.slug === slug) ?? null
+  );
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
-  return sanityFetch<Testimonial[]>({
+  const testimonials = await sanityFetch<Testimonial[]>({
     query: queries.testimonialsQuery,
     tags: withSanityTags(SANITY_TAGS.testimonial),
     fallback: [],
   });
+
+  return testimonials.length > 0 ? testimonials : siteContent.testimonials;
 }
 
 export async function getFeaturedTestimonials(): Promise<Testimonial[]> {

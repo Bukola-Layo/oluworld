@@ -138,22 +138,22 @@ export function NavBar({ items, className, extra }: NavBarProps) {
                 <AnimatePresence>
                   {isOpen ? (
                     <motion.div
-                      initial={{ opacity: 0, y: 12, scale: 0.94 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      initial={{ opacity: 0, y: 12, scale: 0.94, x: "-50%" }}
+                      animate={{ opacity: 1, y: 0, scale: 1, x: "-50%" }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96, x: "-50%" }}
                       transition={{
                         type: "spring",
                         mass: 0.5,
                         damping: 20,
                         stiffness: 260,
                       }}
-                      className="absolute top-full right-0 z-50 hidden pt-3 md:block"
+                      className="absolute top-full left-1/2 z-50 hidden origin-top pt-3 md:block"
                     >
-                      <div className="border-ash/60 bg-card/95 w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border p-2 shadow-xl backdrop-blur-xl">
+                      <div className="border-ash/60 bg-card/95 w-[min(56rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border p-2 shadow-xl backdrop-blur-xl">
                         <p className="text-stone px-3 py-2 text-[0.65rem] font-medium tracking-[0.2em] uppercase">
                           Services
                         </p>
-                        <div className="grid grid-cols-1 gap-1 md:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                           {item.items?.map((sub) => {
                             const subActive = pathname === sub.url;
 

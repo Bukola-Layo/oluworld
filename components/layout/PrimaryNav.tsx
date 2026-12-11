@@ -108,13 +108,23 @@ export type ServiceLink = {
   imageUrl?: string | null;
 };
 
-export function PrimaryNav({ services }: { services?: ServiceLink[] }) {
+export function PrimaryNav({
+  services,
+  categorySlugs,
+}: {
+  services?: ServiceLink[];
+  categorySlugs?: string[];
+}) {
+  const categorySet = new Set(categorySlugs ?? []);
   const serviceItems = (services ?? []).flatMap((service) => {
     if (!service.title || !service.slug) return [];
+    const url = categorySet.has(service.slug)
+      ? `/portfolio?category=${encodeURIComponent(service.slug)}`
+      : `/services/${service.slug}`;
     return [
       {
         name: service.title,
-        url: `/services/${service.slug}`,
+        url,
         description: service.summary,
         image: service.imageUrl,
       },
@@ -132,8 +142,8 @@ export function PrimaryNav({ services }: { services?: ServiceLink[] }) {
       items: serviceItems,
     },
     { name: "Client Gallery", url: "/client-gallery", icon: GalleryLockIcon },
-    { name: "Book a Session", url: "/book-a-session", icon: CalendarIcon, cta: true },
     { name: "Contact", url: "/contact", icon: MailIcon },
+    { name: "Book a Session", url: "/book-a-session", icon: CalendarIcon, cta: true },
   ];
 
   return <NavBar items={navItems} extra={<ThemeToggle />} />;

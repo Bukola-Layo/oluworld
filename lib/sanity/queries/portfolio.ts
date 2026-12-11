@@ -1,6 +1,8 @@
 import { defineQuery } from "next-sanity";
 import {
   categoryFragment,
+  galleryImageItemFragment,
+  imageFragment,
   projectFragment,
   projectSummaryFragment,
   publishedFilter,
@@ -20,6 +22,17 @@ export const projectsQuery = defineQuery(
 
 export const featuredProjectsQuery = defineQuery(
   `*[_type == "project" && ${publishedFilter} && featured == true] | order(order asc, _createdAt desc)[0...12]${projectSummaryFragment}`,
+);
+
+export const workImagesQuery = defineQuery(
+  `*[_type == "project" && ${publishedFilter}] | order(order asc, eventDate desc, _createdAt desc){
+    _id,
+    title,
+    "slug": slug.current,
+    "category": category->{title, "slug": slug.current},
+    coverImage${imageFragment},
+    "gallery": coalesce(gallery[]${galleryImageItemFragment}, [])
+  }`,
 );
 
 export const projectBySlugQuery = defineQuery(

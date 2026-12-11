@@ -17,6 +17,7 @@ import {
   projectByCategoryAndSlugQuery,
   projectsQuery,
   relatedProjectsQuery,
+  workImagesQuery,
 } from "./portfolio";
 import {
   categoryMediaQuery,
@@ -43,6 +44,7 @@ export const queries = {
   categoriesQuery,
   categoryBySlugQuery,
   projectsQuery,
+  workImagesQuery,
   projectMediaQuery,
   projectDetailMediaQuery,
   categoryMediaQuery,

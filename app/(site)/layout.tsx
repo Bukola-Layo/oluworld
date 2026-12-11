@@ -1,15 +1,16 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { FloatingWhatsAppButton } from "@/components/ui/FloatingWhatsAppButton";
-import { getServices, getSiteSettings } from "@/lib/sanity/data";
+import { getCategories, getServices, getSiteSettings } from "@/lib/sanity/data";
 import { getImageUrl } from "@/lib/sanity/image";
 
 export default async function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [services, siteSettings] = await Promise.all([
+  const [services, siteSettings, categories] = await Promise.all([
     getServices(),
     getSiteSettings(),
+    getCategories(),
   ]);
   const serviceLinks = services
     .filter((service) => service.visible !== false)
@@ -19,6 +20,9 @@ export default async function SiteLayout({
       summary: service.summary,
       imageUrl: getImageUrl(service.coverImage),
     }));
+  const categorySlugs = categories.flatMap((category) =>
+    category.slug ? [category.slug] : [],
+  );
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -28,7 +32,7 @@ export default async function SiteLayout({
       >
         Skip to content
       </a>
-      <Header services={serviceLinks} />
+      <Header services={serviceLinks} categorySlugs={categorySlugs} />
       <main id="main" className="flex-1">
         {children}
       </main>

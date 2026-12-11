@@ -31,7 +31,7 @@ export function CtaLink({
   if (!href || !children) return null;
 
   const classes = cn(
-    "inline-flex min-h-11 items-center justify-center px-6 py-3 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none",
+    "inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none",
     variantClasses[variant],
     className,
   );

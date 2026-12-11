@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { ClosingCta } from "@/components/sections/ClosingCta";
-import { PortfolioGallery } from "@/components/sections/PortfolioGallery";
-import { PortfolioHero } from "@/components/sections/PortfolioHero";
+import { PortfolioWork } from "@/components/sections/PortfolioWork";
 import { SessionsWithOluworld } from "@/components/sections/SessionsWithOluworld";
 import {
   getCategories,
-  getHomeMedia,
   getProjectByCategoryAndSlug,
   getProjectById,
   getProjects,
   getSiteSettings,
+  getWorkImages,
 } from "@/lib/sanity/data";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -23,13 +22,26 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function PortfolioPage() {
-  const [categories, projects, siteSettings, homeMedia] = await Promise.all([
+type PortfolioPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function PortfolioPage({ searchParams }: PortfolioPageProps) {
+  const [categories, workImages, siteSettings, params] = await Promise.all([
     getCategories(),
-    getProjects(),
+    getWorkImages(),
     getSiteSettings(),
-    getHomeMedia(),
+    searchParams,
   ]);
+
+  const requestedCategory = Array.isArray(params.category)
+    ? params.category[0]
+    : params.category;
+  const initialCategory =
+    requestedCategory &&
+    categories.some((category) => category.slug === requestedCategory)
+      ? requestedCategory
+      : null;
 
   const sessionsCategory = categories.find((category) => {
     const slug = category.slug?.toLowerCase() ?? "";
@@ -61,30 +73,14 @@ export default async function PortfolioPage() {
     sessionProjects[0] ??
     null;
 
-  const heroImages = [
-    ...projects.map((project) => project.coverImage),
-    ...categories.map((category) => category.coverImage),
-    ...(homeMedia.featuredProjectCovers ?? []),
-    ...(homeMedia.categoryCovers?.map((item) => item.coverImage) ?? []),
-    homeMedia.heroDesktop,
-    homeMedia.heroMobile,
-    homeMedia.aboutImage,
-  ].filter(
-    (image): image is NonNullable<typeof image> =>
-      Boolean(image?.asset?._id || image?.asset?.url),
-  );
-
   return (
     <>
-      <PortfolioHero
-        title="Portfolio"
+      <PortfolioWork
+        key={initialCategory ?? "all"}
         description={siteSettings?.tagline}
-        images={heroImages}
-      />
-      <PortfolioGallery
-        title="Selected works"
-        projects={projects}
+        images={workImages}
         categories={categories}
+        initialCategory={initialCategory}
       />
       <SessionsWithOluworld
         category={sessionsCategory}
@@ -94,4 +90,3 @@ export default async function PortfolioPage() {
     </>
   );
 }
-

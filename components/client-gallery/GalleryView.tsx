@@ -60,7 +60,7 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
               {gallery.allowZipDownloads && images.length > 0 ? (
                 <a
                   href={`/api/client-gallery/${encodeURIComponent(slug)}/download-all`}
-                  className="bg-fg text-paper hover:bg-fg/88 inline-flex min-h-11 items-center justify-center px-5 py-3 text-sm font-medium tracking-[0.04em] transition-colors"
+                  className="bg-fg text-paper hover:bg-fg/88 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-3 text-sm font-medium tracking-[0.04em] transition-colors"
                 >
                   Download all images
                 </a>
@@ -69,7 +69,7 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
                 type="button"
                 onClick={handleLogout}
                 disabled={busy}
-                className="border-ash text-fg hover:border-fg inline-flex min-h-11 items-center justify-center border px-5 py-3 text-sm font-medium tracking-[0.04em] transition-colors disabled:opacity-60"
+                className="border-ash text-fg hover:border-fg inline-flex min-h-11 items-center justify-center rounded-full border px-5 py-3 text-sm font-medium tracking-[0.04em] transition-colors disabled:opacity-60"
               >
                 {busy ? "Closing..." : "Close gallery"}
               </button>

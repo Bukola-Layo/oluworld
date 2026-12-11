@@ -4,7 +4,13 @@ import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { PrimaryNav, type ServiceLink } from "@/components/layout/PrimaryNav";
 
-export function Header({ services }: { services?: ServiceLink[] }) {
+export function Header({
+  services,
+  categorySlugs,
+}: {
+  services?: ServiceLink[];
+  categorySlugs?: string[];
+}) {
   return (
     <header className="relative z-40">
       <Container className="flex h-24 items-center justify-between gap-4">
@@ -23,7 +29,7 @@ export function Header({ services }: { services?: ServiceLink[] }) {
           />
         </Link>
         <div className="flex justify-end">
-          <PrimaryNav services={services} />
+          <PrimaryNav services={services} categorySlugs={categorySlugs} />
         </div>
       </Container>
     </header>

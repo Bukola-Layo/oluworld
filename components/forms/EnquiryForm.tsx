@@ -265,7 +265,7 @@ export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Prop
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="bg-ink text-bone hover:bg-accent focus-visible:bg-accent dark:bg-bone dark:text-ink dark:hover:bg-accent dark:hover:text-bone dark:focus-visible:bg-accent dark:focus-visible:text-bone inline-flex min-h-11 items-center justify-center px-6 py-3 text-sm font-medium transition-colors disabled:opacity-60"
+          className="bg-ink text-bone hover:bg-accent focus-visible:bg-accent dark:bg-bone dark:text-ink dark:hover:bg-accent dark:hover:text-bone dark:focus-visible:bg-accent dark:focus-visible:text-bone inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-sm font-medium transition-colors disabled:opacity-60"
         >
           {status === "submitting" ? "Sending…" : "Send enquiry"}
         </button>

@@ -119,7 +119,7 @@ export function AccessForm() {
         type="submit"
         disabled={isLoading}
         className={cn(
-          "inline-flex min-h-12 w-full items-center justify-center px-6 py-3",
+          "inline-flex min-h-12 w-full items-center justify-center rounded-full px-6 py-3",
           "bg-[#f6f5f3] text-sm font-medium tracking-[0.08em] text-[#0d0d0d]",
           "transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-70",
         )}

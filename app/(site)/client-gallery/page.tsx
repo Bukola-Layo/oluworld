@@ -21,7 +21,7 @@ type CoverResult = {
 
 async function getAccessCover(): Promise<CoverResult> {
   return sanityFetch<CoverResult>({
-    query: `*[_type == "project" && defined(coverImage.asset) && (category->slug.current == "wedding" || featured == true)] | order(featured desc, _createdAt desc)[0]{
+    query: `*[_type == "project" && category->slug.current == "wedding" && defined(coverImage.asset)] | order(featured desc, coalesce(coverImage.asset->metadata.dimensions.width, 0) desc)[0]{
       "imageUrl": coverImage.asset->url,
       "alt": coalesce(coverImage.alt, title, "Wedding photograph")
     }`,

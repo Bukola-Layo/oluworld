@@ -180,6 +180,15 @@ export type ProjectSummary = {
   date?: string | null;
 };
 
+export type WorkImage = {
+  _key: string;
+  image?: SanityImage | null;
+  alt?: string | null;
+  category?: CategoryReference | null;
+  projectTitle?: string | null;
+  projectSlug?: string | null;
+};
+
 export type Project = ProjectSummary & {
   clientName?: string | null;
   location?: string | null;

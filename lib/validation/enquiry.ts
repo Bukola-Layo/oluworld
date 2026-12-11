@@ -5,6 +5,10 @@
   "Fashion",
   "Corporate",
   "Event",
+  "Cinematography",
+  "360 Booth Experience",
+  "Content Creation",
+  "Retouching",
   "Other",
 ] as const;
 
