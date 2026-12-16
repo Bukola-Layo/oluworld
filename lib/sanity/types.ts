@@ -241,6 +241,15 @@ export type ClientGalleryImage = {
   crop?: SanityImage["crop"];
 };
 
+export type ClientGalleryCategory = {
+  _key?: string;
+  name?: string | null;
+  slug?: string | null;
+  coverImage?: SanityImage | null;
+  description?: string | null;
+  images?: ClientGalleryImage[] | null;
+};
+
 export type ClientGalleryAccessRecord = {
   _id: string;
   title?: string | null;
@@ -255,7 +264,9 @@ export type ClientGallery = {
   clientName?: string | null;
   title?: string | null;
   slug?: string | null;
+  introduction?: string | null;
   coverImage?: SanityImage | null;
+  galleryCategories?: ClientGalleryCategory[] | null;
   images?: ClientGalleryImage[] | null;
   eventDate?: string | null;
   allowImageDownloads?: boolean | null;

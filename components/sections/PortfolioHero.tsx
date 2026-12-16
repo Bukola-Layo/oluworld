@@ -56,7 +56,7 @@ export function PortfolioHero({
         fade={10}
         className="relative h-[84svh] min-h-[620px] sm:h-[94svh] lg:min-h-[760px]"
       >
-        <div className="relative z-10 flex h-full flex-col justify-between pt-28 pb-10 sm:pt-32 sm:pb-14">
+        <div className="relative z-10 flex h-full flex-col justify-between pt-36 pb-10 sm:pt-40 sm:pb-14">
           <Container className="text-center">
             <Image
               src="/oluworld-logo.png"

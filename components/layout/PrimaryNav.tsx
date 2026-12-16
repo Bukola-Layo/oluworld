@@ -1,6 +1,7 @@
 "use client";
 
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { MobileLiquidMenu } from "@/components/ui/mobile-liquid-menu";
 import {
   NavBar,
   type NavIconProps,
@@ -146,5 +147,18 @@ export function PrimaryNav({
     { name: "Book a Session", url: "/book-a-session", icon: CalendarIcon, cta: true },
   ];
 
-  return <NavBar items={navItems} extra={<ThemeToggle />} />;
+  const mobileItems = navItems.map((item) => ({
+    name: item.name,
+    url: item.url,
+    cta: item.cta,
+  }));
+
+  return (
+    <>
+      <div className="hidden md:block">
+        <NavBar items={navItems} extra={<ThemeToggle />} />
+      </div>
+      <MobileLiquidMenu items={mobileItems} extra={<ThemeToggle />} />
+    </>
+  );
 }

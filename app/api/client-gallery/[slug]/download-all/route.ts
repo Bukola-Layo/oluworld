@@ -31,17 +31,26 @@ type AccessRecord = {
   allowImageDownloads?: boolean | null;
   allowZipDownloads?: boolean | null;
   images?: ImageRecord[] | null;
+  galleryCategories?: Array<{
+    _key?: string;
+    name?: string | null;
+    images?: ImageRecord[] | null;
+  }> | null;
 };
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
 const MAX_ZIP_BYTES = 200 * 1024 * 1024;
 
-function filenameFor(image: ImageRecord, index: number) {
+function filenameFor(image: ImageRecord, index: number, category?: string | null) {
   const raw = image.asset?.originalFilename;
-  if (raw && raw.trim()) return raw.trim();
-  const ext = image.asset?.extension || "jpg";
-  return `photograph-${String(index + 1).padStart(3, "0")}.${ext}`;
+  const base = raw && raw.trim()
+    ? raw.trim()
+    : `photograph-${String(index + 1).padStart(3, "0")}.${image.asset?.extension || "jpg"}`;
+  if (!category) return base;
+  const safeCategory = category.replace(/[\u0000-\u001f\u007f"\\/:*?<>|]/g, "-").trim();
+  if (!safeCategory) return base;
+  return `${safeCategory} - ${base}`;
 }
 
 export async function GET(_request: Request, context: RouteContext) {
@@ -64,7 +73,12 @@ export async function GET(_request: Request, context: RouteContext) {
       status,
       allowImageDownloads,
       allowZipDownloads,
-      images[]{ _key, asset->{ url, originalFilename, extension, mimeType } }
+      images[]{ _key, asset->{ url, originalFilename, extension, mimeType } },
+      galleryCategories[]{
+        _key,
+        name,
+        images[]{ _key, asset->{ url, originalFilename, extension, mimeType } }
+      }
     }`,
     { id: session.gid },
     { cache: "no-store" },
@@ -86,7 +100,15 @@ export async function GET(_request: Request, context: RouteContext) {
     );
   }
 
-  const images = (access.images ?? []).filter((image) => image?.asset?.url);
+  const categorized = (access.galleryCategories ?? []).flatMap((category) =>
+    (category?.images ?? [])
+      .filter((image) => image?.asset?.url)
+      .map((image) => ({ image, categoryName: category?.name ?? null })),
+  );
+  const uncategorized = (access.images ?? [])
+    .filter((image) => image?.asset?.url)
+    .map((image) => ({ image, categoryName: null as string | null }));
+  const images = [...categorized, ...uncategorized];
   if (images.length === 0) {
     return NextResponse.json(
       { error: "This gallery has no images." },
@@ -99,8 +121,8 @@ export async function GET(_request: Request, context: RouteContext) {
   const files: Array<{ name: string; data: Buffer }> = [];
   let total = 0;
 
-  for (const [index, image] of images.entries()) {
-    const url = image.asset?.url;
+  for (const [index, entry] of images.entries()) {
+    const url = entry.image.asset?.url;
     if (!url) continue;
     const response = await fetch(`${url}?dl=`, { cache: "no-store" });
     if (!response.ok) {
@@ -120,7 +142,7 @@ export async function GET(_request: Request, context: RouteContext) {
         { status: 413 },
       );
     }
-    files.push({ name: filenameFor(image, index), data });
+    files.push({ name: filenameFor(entry.image, index, entry.categoryName), data });
   }
 
   if (files.length === 0) {

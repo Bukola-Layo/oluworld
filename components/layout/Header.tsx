@@ -12,7 +12,7 @@ export function Header({
   categorySlugs?: string[];
 }) {
   return (
-    <header className="relative z-40">
+    <header className="fixed inset-x-0 top-0 z-50">
       <Container className="flex h-24 items-center justify-between gap-4">
         <Link
           href="/"

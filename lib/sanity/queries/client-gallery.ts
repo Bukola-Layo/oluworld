@@ -7,11 +7,29 @@
   accessCode
 `;
 
+const imageFields = `
+  _key,
+  _type,
+  alt,
+  isDecorative,
+  crop,
+  hotspot,
+  asset->{
+    _id,
+    url,
+    path,
+    mimeType,
+    originalFilename,
+    metadata { dimensions, lqip }
+  }
+`;
+
 export const clientGalleryFields = `
   _id,
   clientName,
   title,
   "slug": slug.current,
+  introduction,
   coverImage{
     ...,
     "alt": coalesce(alt, asset->altText, ""),
@@ -23,22 +41,25 @@ export const clientGalleryFields = `
       metadata { dimensions, lqip }
     }
   },
-  images[]{
+  galleryCategories[]{
     _key,
-    _type,
-    alt,
-    isDecorative,
-    crop,
-    hotspot,
-    asset->{
-      _id,
-      url,
-      path,
-      mimeType,
-      originalFilename,
-      metadata { dimensions, lqip }
-    }
+    name,
+    "slug": slug.current,
+    description,
+    coverImage{
+      ...,
+      "alt": coalesce(alt, asset->altText, ""),
+      asset->{
+        _id,
+        url,
+        path,
+        mimeType,
+        metadata { dimensions, lqip }
+      }
+    },
+    images[]{${imageFields}}
   },
+  images[]{${imageFields}},
   eventDate,
   allowImageDownloads,
   allowZipDownloads,

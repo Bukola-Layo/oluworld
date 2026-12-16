@@ -26,6 +26,18 @@ type AccessRecord = {
       mimeType?: string | null;
     } | null;
   }> | null;
+  galleryCategories?: Array<{
+    _key?: string;
+    images?: Array<{
+      _key?: string;
+      asset?: {
+        url?: string | null;
+        originalFilename?: string | null;
+        extension?: string | null;
+        mimeType?: string | null;
+      } | null;
+    }> | null;
+  }> | null;
 };
 
 type RouteContext = { params: Promise<{ slug: string; imageKey: string }> };
@@ -48,7 +60,11 @@ export async function GET(_request: Request, context: RouteContext) {
       expiryDate,
       status,
       allowImageDownloads,
-      images[]{ _key, asset->{ url, originalFilename, extension, mimeType } }
+      images[]{ _key, asset->{ url, originalFilename, extension, mimeType } },
+      galleryCategories[]{
+        _key,
+        images[]{ _key, asset->{ url, originalFilename, extension, mimeType } }
+      }
     }`,
     { id: session.gid },
     { cache: "no-store" },
@@ -70,7 +86,11 @@ export async function GET(_request: Request, context: RouteContext) {
     );
   }
 
-  const image = (access.images ?? []).find((item) => item?._key === imageKey);
+  const allImages = [
+    ...(access.images ?? []),
+    ...(access.galleryCategories ?? []).flatMap((category) => category?.images ?? []),
+  ];
+  const image = allImages.find((item) => item?._key === imageKey);
   const url = image?.asset?.url;
   if (!url) return NextResponse.json({ error: "Not found." }, { status: 404 });
 

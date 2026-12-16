@@ -169,7 +169,7 @@ export function PortfolioWork({
           className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/40 to-black/20"
         />
 
-        <Container className="relative pb-10 pt-32 sm:pb-14 sm:pt-40">
+        <Container className="relative pb-12 pt-44 sm:pb-16 sm:pt-56 lg:pt-64">
           <div className="flex flex-wrap items-end justify-between gap-8">
             <div className="max-w-3xl">
               <p className="text-bone/70 text-[0.7rem] font-medium tracking-[0.3em] uppercase">

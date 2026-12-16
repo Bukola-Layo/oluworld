@@ -20,27 +20,44 @@ async function isAccessCodeUnique(
   return !existing;
 }
 
+function slugifyValue(input: string) {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]/g, "")
+    .slice(0, 96);
+}
+
 export const clientGalleryType = defineType({
   name: "clientGallery",
   title: "Client gallery",
   type: "document",
+  groups: [
+    { name: "details", title: "Details", default: true },
+    { name: "photos", title: "Photos" },
+    { name: "access", title: "Access & downloads" },
+  ],
   fields: [
     defineField({
       name: "clientName",
       title: "Client name",
       type: "string",
+      group: "details",
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
       name: "title",
       title: "Gallery title",
       type: "string",
+      group: "details",
       validation: (Rule) => Rule.required().max(160),
     }),
     defineField({
       name: "accessCode",
       title: "Gallery access code",
       type: "string",
+      group: "access",
       description:
         "Private code shared with the client. Regenerating it immediately invalidates the previous code.",
       components: { input: AccessCodeInput },
@@ -65,16 +82,11 @@ export const clientGalleryType = defineType({
       name: "slug",
       title: "Slug",
       type: "slug",
+      group: "details",
       options: {
         source: "title",
         maxLength: 96,
-        slugify: (input) =>
-          input
-            .toLowerCase()
-            .trim()
-            .replace(/\s+/g, "-")
-            .replace(/[^\w-]/g, "")
-            .slice(0, 96),
+        slugify: slugifyValue,
       },
       validation: (Rule) =>
         Rule.required().custom((slug) => {
@@ -89,6 +101,7 @@ export const clientGalleryType = defineType({
       name: "coverImage",
       title: "Cover image",
       type: "image",
+      group: "details",
       options: { hotspot: true },
       fields: [
         defineField({
@@ -101,11 +114,148 @@ export const clientGalleryType = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: "images",
-      title: "Gallery images",
-      type: "array",
+      name: "introduction",
+      title: "Gallery introduction",
+      type: "text",
+      rows: 3,
+      group: "details",
       description:
-        "Drop multiple images here to add them in bulk. These images are shown in the private client gallery.",
+        "Optional short message shown to the client at the top of the gallery.",
+      validation: (Rule) => Rule.max(500),
+    }),
+    defineField({
+      name: "galleryCategories",
+      title: "Gallery categories",
+      type: "array",
+      group: "photos",
+      description:
+        "Organise photographs into sections (for example Engagement, Church Wedding, Reception). Drag categories to reorder them. Open a category to add, preview, remove, or reorder its photographs.",
+      of: [
+        defineArrayMember({
+          name: "galleryCategory",
+          title: "Category",
+          type: "object",
+          fields: [
+            defineField({
+              name: "name",
+              title: "Category name",
+              type: "string",
+              validation: (Rule) => Rule.required().max(120),
+            }),
+            defineField({
+              name: "slug",
+              title: "Category slug",
+              type: "slug",
+              options: {
+                source: (_doc: unknown, context: { parent?: unknown }) => {
+                  const parent = context.parent as { name?: string } | undefined;
+                  return parent?.name ?? "";
+                },
+                maxLength: 96,
+                slugify: slugifyValue,
+                isUnique: () => true,
+              },
+              validation: (Rule) =>
+                Rule.required().custom((slug, context) => {
+                  const value = (slug as { current?: string } | undefined)?.current;
+                  if (!value) return "A slug is required.";
+                  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
+                    return "Use a URL-safe slug (lowercase letters, numbers, and hyphens).";
+                  }
+                  const document = context.document as
+                    | { galleryCategories?: Array<{ _key?: string; slug?: { current?: string } }> }
+                    | undefined;
+                  const categories = document?.galleryCategories;
+                  if (!Array.isArray(categories)) return true;
+                  const parent = context.parent as { _key?: string } | undefined;
+                  const duplicate = categories.find(
+                    (category) =>
+                      category?._key !== parent?._key &&
+                      category?.slug?.current === value,
+                  );
+                  return duplicate
+                    ? "Category slug must be unique within this gallery."
+                    : true;
+                }),
+            }),
+            defineField({
+              name: "coverImage",
+              title: "Category cover image",
+              type: "image",
+              options: { hotspot: true },
+              fields: [
+                defineField({
+                  name: "alt",
+                  title: "Alt text",
+                  type: "string",
+                  validation: (Rule) => Rule.max(160),
+                }),
+              ],
+            }),
+            defineField({
+              name: "description",
+              title: "Category description",
+              type: "text",
+              rows: 3,
+              validation: (Rule) => Rule.max(280),
+            }),
+            defineField({
+              name: "images",
+              title: "Images",
+              type: "array",
+              description:
+                "Drag and drop multiple photographs here. You can preview, remove, and drag to reorder images.",
+              options: { layout: "grid" },
+              of: [
+                defineArrayMember({
+                  type: "image",
+                  options: { hotspot: true },
+                  fields: [
+                    defineField({
+                      name: "alt",
+                      title: "Alt text",
+                      type: "string",
+                      description:
+                        "Optional. Describe the image for screen readers, or mark it as decorative.",
+                      validation: (Rule) => Rule.max(200),
+                    }),
+                    defineField({
+                      name: "isDecorative",
+                      title: "Decorative image",
+                      type: "boolean",
+                      initialValue: false,
+                    }),
+                  ],
+                }),
+              ],
+              validation: (Rule) => Rule.max(500),
+            }),
+          ],
+          preview: {
+            select: {
+              title: "name",
+              media: "coverImage",
+              images: "images",
+            },
+            prepare({ title, media, images }) {
+              const count = Array.isArray(images) ? images.length : 0;
+              return {
+                title: title || "Untitled category",
+                subtitle: `${count} photograph${count === 1 ? "" : "s"}`,
+                media,
+              };
+            },
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: "images",
+      title: "Gallery images (uncategorised)",
+      type: "array",
+      group: "photos",
+      description:
+        "Legacy/extra images not inside a category. For new events, use Gallery categories above. Existing images here remain visible to clients.",
       options: { layout: "grid" },
       of: [
         defineArrayMember({
@@ -129,18 +279,20 @@ export const clientGalleryType = defineType({
           ],
         }),
       ],
-      validation: (Rule) => Rule.min(1).max(500),
+      validation: (Rule) => Rule.max(500),
     }),
     defineField({
       name: "eventDate",
       title: "Event or photoshoot date",
       type: "date",
+      group: "details",
       options: { dateFormat: "MMMM D, YYYY" },
     }),
     defineField({
       name: "allowImageDownloads",
       title: "Allow image downloads",
       type: "boolean",
+      group: "access",
       description: "Show download buttons for individual images.",
       initialValue: false,
     }),
@@ -148,6 +300,7 @@ export const clientGalleryType = defineType({
       name: "allowZipDownloads",
       title: "Allow ZIP download",
       type: "boolean",
+      group: "access",
       description:
         "Show a button that downloads all gallery images as a ZIP file.",
       initialValue: false,
@@ -156,6 +309,7 @@ export const clientGalleryType = defineType({
       name: "expiryDate",
       title: "Gallery expiry date",
       type: "datetime",
+      group: "access",
       description:
         "After this date and time, the gallery code will no longer grant access.",
     }),
@@ -163,6 +317,7 @@ export const clientGalleryType = defineType({
       name: "status",
       title: "Gallery status",
       type: "string",
+      group: "access",
       options: {
         list: [
           { title: "Draft", value: "draft" },
@@ -191,7 +346,7 @@ export const clientGalleryType = defineType({
             : "Draft";
       return {
         title: title || "Untitled client gallery",
-        subtitle: [subtitle, label].filter(Boolean).join(" • "),
+        subtitle: [subtitle, label].filter(Boolean).join(" · "),
         media,
       };
     },

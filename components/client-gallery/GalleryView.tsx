@@ -1,9 +1,10 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ClientGallery, ClientGalleryImage } from "@/lib/sanity/types";
-import { GalleryGrid } from "./GalleryGrid";
+import type { ClientGallery, ClientGalleryCategory, ClientGalleryImage } from "@/lib/sanity/types";
+import { GalleryGrid, type GridImage } from "./GalleryGrid";
+import { cn } from "@/lib/utils/cn";
 
 function formatEventDate(value?: string | null) {
   if (!value) return null;
@@ -16,15 +17,94 @@ function formatEventDate(value?: string | null) {
   }).format(date);
 }
 
+function toGridImages(images: ClientGalleryImage[] | null | undefined, prefix: string, categoryName?: string | null) {
+  return (images ?? []).flatMap((image) => {
+    if (!image?._key || !image?.asset) return [];
+    return [{
+      ...image,
+      _key: image._key,
+      _id: `${prefix}:${image._key}`,
+      categoryName: categoryName ?? null,
+    } satisfies GridImage];
+  });
+}
+
+function categoryLabel(category: ClientGalleryCategory, index: number) {
+  return category.name?.trim() || `Category ${index + 1}`;
+}
+
 export function GalleryView({ gallery }: { gallery: ClientGallery }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const images = (gallery.images ?? []).filter(
-    (image): image is ClientGalleryImage & { _key: string } =>
-      Boolean(image?._key && image?.asset),
-  );
-  const eventDate = formatEventDate(gallery.eventDate);
+  const [activeTab, setActiveTab] = useState("all");
   const slug = gallery.slug ?? "";
+  const storageKey = `ow-gallery-favs:${gallery._id || slug}`;
+
+  const categories = useMemo(
+    () => (gallery.galleryCategories ?? []).map((category, index) => ({
+      key: category._key || category.slug || `category-${index + 1}`,
+      name: categoryLabel(category, index),
+      slug: category.slug ?? null,
+      images: toGridImages(category.images, category._key || category.slug || `category-${index + 1}`, categoryLabel(category, index)),
+    })),
+    [gallery.galleryCategories],
+  );
+
+  const legacyImages = useMemo(
+    () => toGridImages(gallery.images, "gallery", null),
+    [gallery.images],
+  );
+
+  const allImages = useMemo(
+    () => [...categories.flatMap((category) => category.images), ...legacyImages],
+    [categories, legacyImages],
+  );
+
+  const [favouriteIds, setFavouriteIds] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        return new Set(parsed.filter((v): v is string => typeof v === "string"));
+      }
+    } catch {
+      /* ignore */
+    }
+    return new Set();
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify([...favouriteIds]));
+    } catch {
+      /* ignore */
+    }
+  }, [favouriteIds, storageKey]);
+
+  const safeActiveTab =
+    activeTab === "all" || activeTab === "favourites" || categories.some((category) => category.key === activeTab)
+      ? activeTab
+      : "all";
+
+  const eventDate = formatEventDate(gallery.eventDate);
+  const visibleImages = safeActiveTab === "all"
+    ? allImages
+    : safeActiveTab === "favourites"
+      ? allImages.filter((image) => favouriteIds.has(image._id))
+      : categories.find((category) => category.key === safeActiveTab)?.images ?? [];
+  const activeCategory = categories.find((category) => category.key === safeActiveTab);
+  const favouriteCount = allImages.filter((image) => favouriteIds.has(image._id)).length;
+
+  function toggleFavourite(id: string) {
+    setFavouriteIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   async function handleLogout() {
     setBusy(true);
@@ -49,15 +129,18 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
                 {gallery.title || "Your gallery"}
               </h1>
               <p className="text-stone mt-5 text-base leading-relaxed sm:text-lg">
-                {gallery.clientName
-                  ? `Prepared for ${gallery.clientName}.`
-                  : "Your photographs are ready to view."}
+                {gallery.clientName ? `Prepared for ${gallery.clientName}.` : "Your photographs are ready to view."}
                 {eventDate ? ` ${eventDate}.` : ""}
               </p>
+              {gallery.introduction ? (
+                <p className="text-fg/80 mt-4 max-w-2xl text-base leading-relaxed">
+                  {gallery.introduction}
+                </p>
+              ) : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              {gallery.allowZipDownloads && images.length > 0 ? (
+              {gallery.allowZipDownloads && allImages.length > 0 ? (
                 <a
                   href={`/api/client-gallery/${encodeURIComponent(slug)}/download-all`}
                   className="bg-fg text-paper hover:bg-fg/88 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-3 text-sm font-medium tracking-[0.04em] transition-colors"
@@ -77,27 +160,107 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
           </div>
 
           <p className="text-stone mt-8 text-sm">
-            {images.length} {images.length === 1 ? "photograph" : "photographs"}
+            {allImages.length} {allImages.length === 1 ? "photograph" : "photographs"}
+            {categories.length > 0 ? ` across ${categories.length} ${categories.length === 1 ? "category" : "categories"}` : ""}
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-350 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        {images.length > 0 ? (
-          <GalleryGrid
-            images={images}
-            gallerySlug={slug}
-            galleryTitle={gallery.title || "Client gallery"}
-            allowImageDownloads={Boolean(gallery.allowImageDownloads)}
-          />
+      <section className="mx-auto max-w-350 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        {allImages.length > 0 || categories.length > 0 ? (
+          <>
+            <div className="border-ash/50 -mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
+              <div role="tablist" aria-label="Gallery categories" className="flex min-w-max gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={safeActiveTab === "all"}
+                  onClick={() => setActiveTab("all")}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium whitespace-nowrap transition-colors",
+                    safeActiveTab === "all"
+                      ? "border-[#d86c2c] text-fg"
+                      : "border-transparent text-stone hover:text-fg",
+                  )}
+                >
+                  <span>All Photos</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-[11px]", safeActiveTab === "all" ? "bg-[#d86c2c]/12 text-[#c85f23]" : "bg-ash/30 text-stone")}>
+                    {allImages.length}
+                  </span>
+                </button>
+                {categories.map((category) => (
+                  <button
+                    key={category.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={safeActiveTab === category.key}
+                    onClick={() => setActiveTab(category.key)}
+                    className={cn(
+                      "inline-flex min-h-11 items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium whitespace-nowrap transition-colors",
+                      safeActiveTab === category.key
+                        ? "border-[#d86c2c] text-fg"
+                        : "border-transparent text-stone hover:text-fg",
+                    )}
+                  >
+                    <span>{category.name}</span>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px]", safeActiveTab === category.key ? "bg-[#d86c2c]/12 text-[#c85f23]" : "bg-ash/30 text-stone")}>
+                      {category.images.length}
+                    </span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={safeActiveTab === "favourites"}
+                  onClick={() => setActiveTab("favourites")}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium whitespace-nowrap transition-colors",
+                    safeActiveTab === "favourites"
+                      ? "border-[#d86c2c] text-fg"
+                      : "border-transparent text-stone hover:text-fg",
+                  )}
+                >
+                  <span>Favourites</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-[11px]", safeActiveTab === "favourites" ? "bg-[#d86c2c]/12 text-[#c85f23]" : "bg-ash/30 text-stone")}>
+                    {favouriteCount}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              {visibleImages.length > 0 ? (
+                <GalleryGrid
+                  images={visibleImages}
+                  gallerySlug={slug}
+                  galleryTitle={gallery.title || "Client gallery"}
+                  allowImageDownloads={Boolean(gallery.allowImageDownloads)}
+                  favouriteIds={favouriteIds}
+                  onToggleFavourite={toggleFavourite}
+                />
+              ) : (
+                <div className="border-ash/60 bg-card/40 border px-6 py-16 text-center">
+                  <p className="font-display text-2xl tracking-tight">
+                    {safeActiveTab === "favourites"
+                      ? "No favourites yet."
+                      : activeCategory
+                        ? `No photographs in ${activeCategory.name} yet.`
+                        : "No photographs in this category yet."}
+                  </p>
+                  <p className="text-stone mx-auto mt-3 max-w-md text-sm leading-relaxed">
+                    {safeActiveTab === "favourites"
+                      ? "Tap the heart on any photograph to save it here for quick access."
+                      : "Photographs will appear here once they are added to this category."}
+                  </p>
+                </div>
+              )}
+            </div>
+          </>
         ) : (
           <div className="border-ash/60 bg-card/40 border px-6 py-16 text-center">
-            <p className="font-display text-2xl tracking-tight">
-              This gallery is being prepared.
-            </p>
+            <p className="font-display text-2xl tracking-tight">This gallery is being prepared.</p>
             <p className="text-stone mx-auto mt-3 max-w-md text-sm leading-relaxed">
-              Photographs will appear here once they are ready. Please check
-              back soon or contact Oluworld Photography.
+              Photographs will appear here once they are ready. Please check back soon or contact Oluworld Photography.
             </p>
           </div>
         )}

@@ -169,7 +169,7 @@ export default async function AboutPage() {
         </Container>
       </section>
 
-      <section aria-labelledby="about-steps-heading" className="border-ash/60 border-t py-16 sm:py-24">
+      <section aria-labelledby="about-steps-heading" className="border-ash/60 border-t bg-bone py-16 text-ink sm:py-24 dark:bg-card dark:text-fg">
         <Container>
           <SlideIn>
             <p className="text-stone text-[0.7rem] font-medium tracking-[0.3em] uppercase">What to expect</p>

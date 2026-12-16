@@ -51,7 +51,7 @@ export function HeroSection({
     <section
       aria-labelledby="home-hero-heading"
       className={cn(
-        "bg-ink text-bone relative -mt-24 min-h-[100svh] overflow-hidden",
+        "bg-ink text-bone relative -mt-24 min-h-[82svh] overflow-hidden sm:min-h-[100svh]",
         className,
       )}
     >
@@ -66,15 +66,15 @@ export function HeroSection({
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/25 to-ink/20"
       />
-      <div className="relative z-10 flex h-full items-end">
-        <Container className="w-full pb-16 pt-32 sm:pb-20 sm:pt-36">
+      <div className="relative z-10 flex min-h-[82svh] items-end sm:min-h-[100svh]">
+        <Container className="w-full pb-8 pt-40 sm:pb-14 sm:pt-56 lg:pt-64">
           <div className="max-w-3xl">
             <p className="text-bone/80 mb-4 text-[11px] font-medium tracking-[0.22em] uppercase">
               Oluworld Photography
             </p>
             <h1
               id="home-hero-heading"
-              className="text-bone font-display max-w-4xl text-4xl leading-[0.95] tracking-tight text-balance sm:text-5xl lg:text-7xl"
+              className="text-bone font-display max-w-4xl text-[2.75rem] leading-[0.95] tracking-tight text-balance sm:text-5xl lg:text-7xl"
             >
               {hero.headline}
             </h1>
