@@ -106,18 +106,20 @@ export default async function HomePage() {
   const aboutHeading = homePage.aboutPreviewHeading ?? aboutPage?.introHeadline;
   const aboutBody =
     homePage.aboutPreviewBody || portableTextToPlainText(aboutPage?.introBody);
-  const aboutDeckItems = corridorImages.slice(0, 6).map((image, index) => {
-    const service = services?.[index];
-    return {
-      key: image.asset?._id ?? image.asset?.url ?? `about-deck-${index}`,
-      image,
-      title:
-        service?.title ??
-        image.alt ??
-        `Plate ${String(index + 1).padStart(2, "0")}`,
-      note: service?.summary ?? null,
-    };
-  });
+  const aboutDeckItems = categories
+    .flatMap((category, index) => {
+      const image = category.coverImage;
+      if (!image?.asset?._id && !image?.asset?.url) return [];
+      return [
+        {
+          key: category._id ?? category.slug ?? `about-deck-${index}`,
+          image,
+          title: category.title ?? `Category ${index + 1}`,
+          note: category.description ?? null,
+        },
+      ];
+    })
+    .slice(0, 6);
 
   const sessionsCategory = categories.find((category) => {
     const slug = category.slug?.toLowerCase() ?? "";

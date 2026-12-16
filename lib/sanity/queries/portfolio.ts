@@ -30,8 +30,7 @@ export const workImagesQuery = defineQuery(
     title,
     "slug": slug.current,
     "category": category->{title, "slug": slug.current},
-    coverImage${imageFragment},
-    "gallery": coalesce(gallery[]${galleryImageItemFragment}, [])
+    coverImage${imageFragment}
   }`,
 );
 

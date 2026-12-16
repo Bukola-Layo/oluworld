@@ -103,8 +103,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               sizes="(min-width: 1280px) 1200px, 100vw"
               fill
               priority
-              objectPosition="50% 50%"
-              className="object-cover object-center"
+              className="object-cover"
             />
           </div>
         </Container>

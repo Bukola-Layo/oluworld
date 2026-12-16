@@ -30,7 +30,7 @@ export function PortfolioHero({
     <section
       aria-label={title ?? "Portfolio"}
       className={cn(
-        "bg-ink text-bone relative -mt-[5rem] overflow-hidden",
+        "bg-ink text-bone relative -mt-24 overflow-hidden",
         className,
       )}
     >

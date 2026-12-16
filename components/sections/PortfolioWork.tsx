@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -15,14 +16,9 @@ type PortfolioWorkProps = {
   initialCategory?: string | null;
 };
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 const FILTER_ID = "portfolio-filter-thumb";
-const BENTO_SPANS = [
-  "col-span-2 row-span-2",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-1",
-  "col-span-2 row-span-1",
-] as const;
+const PORTFOLIO_COVER_SRC = "/portfolio-cover.jpeg";
 
 function imageHref(image: WorkImage) {
   const categorySlug = image.category?.slug;
@@ -85,10 +81,9 @@ export function PortfolioWork({
   const shown = filtered.slice(0, visibleCount);
   const hasMore = filtered.length > visibleCount;
 
-  const heroImage =
-    (activeCategory
-      ? activeCategory.coverImage ?? filtered.find((item) => item.image)?.image
-      : work[0]?.image) ?? null;
+  const heroImage = activeCategory
+    ? activeCategory.coverImage ?? filtered.find((item) => item.image)?.image ?? null
+    : null;
   const heroAlt =
     activeCategory?.coverImage?.alt ??
     activeCategory?.title ??
@@ -96,7 +91,7 @@ export function PortfolioWork({
 
   const title = activeCategory?.title
     ? `${activeCategory.title} Portfolio`
-    : "The work";
+    : "Our portfolio";
   const subtitle =
     activeCategory?.description ||
     description ||
@@ -134,7 +129,7 @@ export function PortfolioWork({
     <>
       <section
         aria-label="Portfolio hero"
-        className="relative isolate flex min-h-[68vh] flex-col justify-end overflow-hidden sm:min-h-[78vh]"
+        className="relative isolate -mt-24 flex min-h-[100svh] flex-col justify-end overflow-hidden"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -156,7 +151,16 @@ export function PortfolioWork({
                 className="object-cover"
               />
             ) : (
-              <div className="bg-ink absolute inset-0" />
+              <div className="absolute inset-0 bg-ink">
+                <Image
+                  src={PORTFOLIO_COVER_SRC}
+                  alt="Oluworld Photography portfolio cover"
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover object-[50%_24%] sm:object-[50%_28%]"
+                />
+              </div>
             )}
           </motion.div>
         </AnimatePresence>
@@ -237,36 +241,38 @@ export function PortfolioWork({
           {shown.length === 0 ? (
             <p className="text-stone text-sm">Projects will be shared here soon.</p>
           ) : (
-            <div className="grid grid-flow-row-dense grid-cols-2 gap-3 auto-rows-[9rem] sm:gap-4 sm:auto-rows-[12rem] lg:grid-cols-4 lg:auto-rows-[15rem]">
-              {shown.map((image, index) => (
+            <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+              {shown.map((image) => (
                 <article
                   key={image._key}
-                  className={cn(
-                    "group bg-ash/30 relative overflow-hidden rounded-xl sm:rounded-2xl",
-                    BENTO_SPANS[index % BENTO_SPANS.length],
-                  )}
+                  className="group mb-4 break-inside-avoid"
                 >
                   <Link
                     href={imageHref(image)}
-                    className="block h-full w-full"
+                    className="group/link relative block w-full overflow-hidden bg-ash/30"
                     aria-label={
-                      image.projectTitle ? `View ${image.projectTitle}` : "View project"
+                      image.projectTitle
+                        ? `View ${image.projectTitle} story`
+                        : "View project story"
                     }
                   >
                     <SanityImage
                       image={image.image}
                       alt={image.alt ?? image.projectTitle ?? ""}
-                      sizes="(min-width: 1024px) 25vw, 50vw"
-                      fill
-                      fit="cover"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transform-none"
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="transition-transform duration-700 group-hover:scale-[1.02] group-focus-visible/link:scale-[1.02] motion-reduce:transform-none"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
-                    {image.category?.title ? (
-                      <p className="text-bone absolute bottom-3 left-4 text-[0.65rem] font-medium tracking-[0.16em] uppercase sm:bottom-4 sm:left-5">
-                        {image.category.title}
+                    <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/35 group-focus-visible/link:bg-black/35" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-5 opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible/link:opacity-100 group-focus-visible/link:translate-y-0">
+                      {image.projectTitle ? (
+                        <p className="font-display text-lg leading-tight text-bone sm:text-xl">
+                          {image.projectTitle}
+                        </p>
+                      ) : null}
+                      <p className="mt-2 text-[11px] font-medium tracking-[0.18em] text-bone/80 uppercase">
+                        View story
                       </p>
-                    ) : null}
+                    </div>
                   </Link>
                 </article>
               ))}

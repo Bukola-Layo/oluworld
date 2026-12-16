@@ -22,7 +22,7 @@ export const clientType = defineType({
           name: "alt",
           title: "Alt text",
           type: "string",
-          validation: (Rule) => Rule.required().max(200),
+          validation: (Rule) => Rule.max(200),
         }),
       ],
     }),

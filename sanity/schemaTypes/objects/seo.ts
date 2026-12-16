@@ -35,7 +35,7 @@ export const seoType = defineType({
           type: "string",
           description:
             "Describe the image for screen readers. Write 'Decorative' if it carries no information.",
-          validation: (Rule) => Rule.required().max(200),
+          validation: (Rule) => Rule.max(200),
         }),
       ],
     }),

@@ -194,7 +194,6 @@ export function ClientLightbox({
               fit="contain"
               sizes="(min-width: 1024px) 80vw, 100vw"
               quality={90}
-              objectPosition="50% 50%"
             />
           </div>
           {alt ? (

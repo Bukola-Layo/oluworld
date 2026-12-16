@@ -117,7 +117,7 @@ export function ServicesArcGallery({
               key={item.key}
               href={item.href}
               className={cn(
-                "group relative overflow-hidden rounded-2xl bg-ash/20",
+                "group relative overflow-hidden bg-ash/20",
                 BENTO_LAYOUT[index] ?? "md:col-span-1 md:row-span-1",
               )}
             >
@@ -125,18 +125,19 @@ export function ServicesArcGallery({
                 image={item.image}
                 alt={item.title}
                 fill
+                fit="cover"
                 sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
-                className="object-cover transition duration-500 ease-out group-hover:scale-[1.03] md:grayscale md:group-hover:grayscale-0 motion-reduce:transition-none"
+                className="transition duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+                className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20 group-focus-visible:bg-black/20"
               />
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
                 <p className="font-display text-base leading-tight tracking-tight text-bone">
                   {item.title}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.18em] text-bone/85 uppercase">
+                <span className="mt-3 inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.18em] text-bone/85 uppercase">
                   Explore
                   <svg
                     aria-hidden="true"

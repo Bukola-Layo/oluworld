@@ -149,11 +149,6 @@ type WorkProjectRow = {
   slug?: string | null;
   category?: CategoryReference | null;
   coverImage?: SanityImage | null;
-  gallery?: Array<{
-    _key?: string;
-    image?: SanityImage | null;
-    imageAlt?: string | null;
-  }> | null;
 };
 
 export async function getWorkImages(): Promise<WorkImage[]> {
@@ -168,33 +163,20 @@ export async function getWorkImages(): Promise<WorkImage[]> {
 
   for (const project of projects) {
     const category = project.category ?? null;
-    const addImage = (
-      image: SanityImage | null | undefined,
-      key: string,
-      alt?: string | null,
-    ) => {
-      const assetId = image?.asset?._id;
-      if (!image || !assetId || seen.has(assetId)) return;
-      seen.add(assetId);
-      images.push({
-        _key: key,
-        image,
-        alt: alt ?? image.alt ?? project.title ?? null,
-        category,
-        projectTitle: project.title ?? null,
-        projectSlug: project.slug ?? null,
-      });
-    };
+    const image = project.coverImage;
+    const assetId = image?.asset?._id;
+    if (!image || !assetId || seen.has(assetId)) continue;
+    seen.add(assetId);
 
     const projectKey = project._id ?? project.slug ?? "project";
-    addImage(project.coverImage, `${projectKey}-cover`, project.coverImage?.alt);
-    for (const item of project.gallery ?? []) {
-      addImage(
-        item.image,
-        `${projectKey}-${item._key ?? images.length}`,
-        item.imageAlt ?? item.image?.alt,
-      );
-    }
+    images.push({
+      _key: `${projectKey}-cover`,
+      image,
+      alt: image.alt ?? project.title ?? null,
+      category,
+      projectTitle: project.title ?? null,
+      projectSlug: project.slug ?? null,
+    });
   }
 
   return images;

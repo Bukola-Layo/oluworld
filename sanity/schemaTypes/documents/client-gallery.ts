@@ -95,7 +95,7 @@ export const clientGalleryType = defineType({
           name: "alt",
           title: "Alt text",
           type: "string",
-          validation: (Rule) => Rule.required().max(160),
+          validation: (Rule) => Rule.max(160),
         }),
       ],
       validation: (Rule) => Rule.required(),
@@ -117,15 +117,8 @@ export const clientGalleryType = defineType({
               title: "Alt text",
               type: "string",
               description:
-                "Describe the image for screen readers. Leave empty only if the image is decorative.",
-              validation: (Rule) =>
-                Rule.custom((alt, context) => {
-                  const parent = context.parent as
-                    { isDecorative?: boolean } | undefined;
-                  if (parent?.isDecorative) return true;
-                  if (typeof alt === "string" && alt.trim()) return true;
-                  return "Add alt text or mark this image as decorative.";
-                }).max(200),
+                "Optional. Describe the image for screen readers, or mark it as decorative.",
+              validation: (Rule) => Rule.max(200),
             }),
             defineField({
               name: "isDecorative",

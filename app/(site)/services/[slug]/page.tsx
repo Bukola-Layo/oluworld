@@ -4,11 +4,17 @@ import { PortableTextContent } from "@/components/content/PortableText";
 import { Gallery } from "@/components/gallery/Gallery";
 import { Container } from "@/components/layout/Container";
 import { SanityImage } from "@/components/media/SanityImage";
+import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
 import { ClosingCta } from "@/components/sections/ClosingCta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { SlideIn } from "@/components/ui/slide-in";
-import { getServiceBySlug, getServices, getSiteSettings } from "@/lib/sanity/data";
+import {
+  getProjects,
+  getServiceBySlug,
+  getServices,
+  getSiteSettings,
+} from "@/lib/sanity/data";
 import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { getSiteUrl } from "@/lib/utils/site";
@@ -46,9 +52,10 @@ export async function generateMetadata({
 
 export default async function ServicePage({ params }: ServicePageProps) {
   const { slug } = await params;
-  const [service, siteSettings] = await Promise.all([
+  const [service, siteSettings, projects] = await Promise.all([
     getServiceBySlug(slug),
     getSiteSettings(),
+    getProjects({ category: slug }),
   ]);
 
   if (!service) notFound();
@@ -118,8 +125,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
               sizes="100vw"
               fill
               priority
-              objectPosition="50% 50%"
-              className="object-cover object-center"
+              className="object-cover"
             />
           </div>
         ) : null}
@@ -187,7 +193,24 @@ export default async function ServicePage({ params }: ServicePageProps) {
         </section>
       ) : null}
 
-      {service.gallery?.length ? (
+      {projects.length > 0 ? (
+        <section aria-labelledby="service-projects-heading" className="border-ash/60 border-t py-16 sm:py-24">
+          <Container>
+            <SlideIn>
+              <p className="text-stone text-[0.7rem] font-medium tracking-[0.3em] uppercase">
+                Projects in this category
+              </p>
+              <h2
+                id="service-projects-heading"
+                className="font-display mt-4 max-w-2xl text-3xl leading-tight tracking-tight sm:text-4xl"
+              >
+                {service.title ?? "Service"} projects
+              </h2>
+              <ProjectGrid projects={projects} className="mt-10" />
+            </SlideIn>
+          </Container>
+        </section>
+      ) : service.gallery?.length ? (
         <section aria-label="Service gallery" className="border-ash/60 border-t py-16 sm:py-24">
           <Container>
             <SlideIn>

@@ -188,8 +188,7 @@ export function Lightbox({
               alt={getGalleryItemAlt(item)}
               sizes="(min-width: 1024px) 80vw, 100vw"
               quality={90}
-              className="mx-auto my-auto max-h-[82dvh] w-auto max-w-full object-contain object-center"
-              objectPosition="50% 50%"
+              className="mx-auto my-auto max-h-[82dvh] w-auto max-w-full object-contain"
             />
           )}
           {item.caption ? (

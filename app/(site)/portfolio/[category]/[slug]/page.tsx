@@ -163,8 +163,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               sizes="100vw"
               fill
               priority
-              objectPosition="50% 50%"
-              className="object-cover object-center"
+              className="object-cover"
             />
           </div>
         ) : null}
