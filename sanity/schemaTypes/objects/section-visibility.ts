@@ -34,7 +34,7 @@ export const sectionVisibilityType = defineType({
       name: "showTestimonials",
       title: "Show testimonials",
       type: "boolean",
-      initialValue: false,
+      initialValue: true,
     }),
     defineField({
       name: "showFaqs",

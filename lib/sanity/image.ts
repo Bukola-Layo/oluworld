@@ -9,6 +9,21 @@ const imageUrlBuilder = createImageUrlBuilder({
 });
 
 const DEFAULT_ASPECT_RATIO = 3 / 2;
+const DEFAULT_OBJECT_POSITION = "50% 50%";
+
+const FOCAL_POINT_POSITIONS: Record<string, string> = {
+  "top-left": "15% 15%",
+  "top-center": "50% 15%",
+  "top-right": "85% 15%",
+  "center-left": "15% 45%",
+  center: "50% 45%",
+  "center-right": "85% 45%",
+  "bottom-left": "15% 80%",
+  "bottom-center": "50% 80%",
+  "bottom-right": "85% 80%",
+  "face-upper": "50% 25%",
+  "face-center": "50% 30%",
+};
 
 export function urlForImage(source: SanityImageSource) {
   return imageUrlBuilder.image(source).auto("format").fit("max");
@@ -28,15 +43,58 @@ export function getImageAspectRatio(image?: SanityImage | null) {
   return width / height;
 }
 
-export function getImageObjectPosition(image?: SanityImage | null) {
+function hasMeaningfulCropOrHotspot(image?: SanityImage | null) {
   const crop = image?.crop;
   const hotspot = image?.hotspot;
-  const left = crop?.left ?? 0;
-  const right = crop?.right ?? 0;
-  const top = crop?.top ?? 0;
-  const bottom = crop?.bottom ?? 0;
-  const x = left + (hotspot?.x ?? 0.5) * (1 - left - right);
-  const y = top + (hotspot?.y ?? 0.5) * (1 - top - bottom);
+  const hasCrop =
+    Boolean(crop) &&
+    ((crop.top ?? 0) > 0 ||
+      (crop.bottom ?? 0) > 0 ||
+      (crop.left ?? 0) > 0 ||
+      (crop.right ?? 0) > 0);
+  const hasHotspot =
+    Boolean(hotspot) &&
+    (Math.abs((hotspot.x ?? 0.5) - 0.5) > 0.001 ||
+      Math.abs((hotspot.y ?? 0.5) - 0.5) > 0.001);
+  return hasCrop || hasHotspot;
+}
 
-  return `${Math.min(100, Math.max(0, x * 100))}% ${Math.min(100, Math.max(0, y * 100))}%`;
+function parseFocalPoint(value?: string | null) {
+  const normalized = value?.trim().toLowerCase();
+  if (!normalized) return null;
+  const preset = FOCAL_POINT_POSITIONS[normalized];
+  if (preset) return preset;
+
+  const pair = normalized.match(
+    /^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/,
+  );
+  if (pair) {
+    const x = Math.min(100, Math.max(0, Number(pair[1])));
+    const y = Math.min(100, Math.max(0, Number(pair[2])));
+    return `${x}% ${y}%`;
+  }
+
+  return null;
+}
+
+export function getImageObjectPosition(
+  image?: SanityImage | null,
+  fallback = DEFAULT_OBJECT_POSITION,
+) {
+  if (hasMeaningfulCropOrHotspot(image)) {
+    const crop = image?.crop;
+    const hotspot = image?.hotspot;
+    const left = crop?.left ?? 0;
+    const right = crop?.right ?? 0;
+    const top = crop?.top ?? 0;
+    const bottom = crop?.bottom ?? 0;
+    const x = left + (hotspot?.x ?? 0.5) * (1 - left - right);
+    const y = top + (hotspot?.y ?? 0.5) * (1 - top - bottom);
+    return `${Math.min(100, Math.max(0, x * 100))}% ${Math.min(100, Math.max(0, y * 100))}%`;
+  }
+
+  const explicit = parseFocalPoint(image?.focalPoint);
+  if (explicit) return explicit;
+
+  return fallback;
 }

@@ -19,6 +19,7 @@ type SanityImageProps = {
   quality?: number;
   aspectRatio?: number;
   objectPosition?: string;
+  mobileObjectPosition?: string;
 };
 
 export function SanityImage({
@@ -33,6 +34,7 @@ export function SanityImage({
   quality,
   aspectRatio,
   objectPosition,
+  mobileObjectPosition,
 }: SanityImageProps) {
   const src = getImageUrl(image);
   const ratio = aspectRatio ?? getImageAspectRatio(image);
@@ -46,6 +48,12 @@ export function SanityImage({
       ? lqip
       : `data:image/jpeg;base64,${lqip}`
     : undefined;
+  const resolvedObjectPosition = getImageObjectPosition(image, objectPosition);
+  const resolvedMobileObjectPosition = mobileObjectPosition
+    ? getImageObjectPosition(image, mobileObjectPosition)
+    : resolvedObjectPosition;
+  const hasResponsivePosition =
+    fill && fit === "cover" && resolvedMobileObjectPosition !== resolvedObjectPosition;
 
   if (!src) {
     return (
@@ -94,9 +102,14 @@ export function SanityImage({
           fit === "contain" && "object-contain",
           className,
         )}
-        style={{
-          objectPosition: objectPosition ?? getImageObjectPosition(image),
-        }}
+        style={
+          hasResponsivePosition
+            ? {
+                objectPosition: resolvedMobileObjectPosition,
+                ["--hero-object-position" as string]: resolvedObjectPosition,
+              }
+            : { objectPosition: resolvedObjectPosition }
+        }
       />
     );
   }

@@ -8,6 +8,7 @@ import type {
 } from "@/lib/sanity/types";
 import { cn } from "@/lib/utils/cn";
 import { SanityImage } from "./SanityImage";
+import { getImageObjectPosition } from "@/lib/sanity/image";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -116,6 +117,7 @@ export function VideoPlayer({
           "absolute inset-0 h-full w-full object-cover",
           videoClassName,
         )}
+        style={{ objectPosition: getImageObjectPosition(poster, "50% 28%") }}
       >
         <source src={videoUrl} type={video?.asset?.mimeType || undefined} />
       </video>

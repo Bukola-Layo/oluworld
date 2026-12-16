@@ -6,7 +6,8 @@ export const imageFragment = defineQuery(`{
   asset->{_id, url, path, mimeType, metadata{dimensions, lqip}},
   crop,
   hotspot,
-  alt
+  alt,
+  focalPoint
 }`);
 
 export const fileFragment = defineQuery(`{

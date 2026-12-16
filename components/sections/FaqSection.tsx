@@ -14,6 +14,33 @@ type FaqSectionProps = {
   className?: string;
 };
 
+const defaultFaqs: FaqItem[] = [
+  {
+    _key: "default-faq-1",
+    question: "How do I book a session?",
+    answer:
+      "Send an enquiry through the contact page or WhatsApp with your date, location, and the kind of session you have in mind. We’ll confirm availability and guide you through the next steps.",
+  },
+  {
+    _key: "default-faq-2",
+    question: "Do you travel for shoots and events?",
+    answer:
+      "Yes. Oluworld Photography is available for sessions and events outside the base location. Travel details are discussed during booking so everything is planned clearly.",
+  },
+  {
+    _key: "default-faq-3",
+    question: "When will I receive my photos?",
+    answer:
+      "Delivery timelines depend on the type of session and coverage. We’ll share the expected timeline before your booking is confirmed, and your gallery will be delivered ready to view and download.",
+  },
+  {
+    _key: "default-faq-4",
+    question: "Can we choose the style or locations for our shoot?",
+    answer:
+      "Absolutely. We’ll talk through your ideas, preferred mood, outfits, and locations ahead of time so the session feels personal and comfortable.",
+  },
+];
+
 export function FaqSection({
   heading = "Frequently Asked Questions",
   intro,
@@ -21,11 +48,10 @@ export function FaqSection({
   className,
 }: FaqSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const visibleFaqs = (faqs ?? []).filter(
+  const providedFaqs = (faqs ?? []).filter(
     (item) => item.question && item.answer,
   );
-
-  if (visibleFaqs.length === 0) return null;
+  const visibleFaqs = providedFaqs.length > 0 ? providedFaqs : defaultFaqs;
 
   return (
     <section

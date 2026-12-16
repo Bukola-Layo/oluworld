@@ -233,19 +233,15 @@ export default async function HomePage() {
             .slice(0, 3);
         })()}
       />
-      {visibility?.showFaqs !== false ? (
-        <FaqSection
-          heading={homePage.faqHeading}
-          intro={homePage.faqIntro}
-          image={
-            homePage.faqImage ?? homePage.aboutPreviewImage ?? corridorImages[0]
-          }
-          faqs={homePage.faqs}
-        />
-      ) : null}
-      {visibility?.showTestimonials !== false ? (
-        <TestimonialsSection testimonials={visibleTestimonials} />
-      ) : null}
+      <FaqSection
+        heading={homePage.faqHeading}
+        intro={homePage.faqIntro}
+        image={
+          homePage.faqImage ?? homePage.aboutPreviewImage ?? corridorImages[0]
+        }
+        faqs={homePage.faqs}
+      />
+      <TestimonialsSection testimonials={visibleTestimonials} />
       <ClosingCta cta={homePage.finalCta} siteSettings={siteSettings} />
     </>
   );

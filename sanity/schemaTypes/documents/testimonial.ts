@@ -45,8 +45,9 @@ export const testimonialType = defineType({
     }),
     defineField({
       name: "image",
-      title: "Client image (optional)",
+      title: "Testimonial image",
       type: "image",
+      description: "Photo shown beside this testimonial on the homepage. Upload a portrait or square image for best results.",
       options: { hotspot: true },
       fields: [
         defineField({

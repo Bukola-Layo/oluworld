@@ -26,6 +26,7 @@ export type SanityImage = {
     height?: number;
   } | null;
   alt?: string | null;
+  focalPoint?: string | null;
 };
 
 export type SanityFile = {

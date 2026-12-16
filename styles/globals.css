@@ -58,6 +58,12 @@ html {
     outline-offset: 2px;
   }
 
+  @media (min-width: 640px) {
+    img[style*="--hero-object-position"] {
+      object-position: var(--hero-object-position) !important;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

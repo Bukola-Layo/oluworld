@@ -53,6 +53,8 @@ export function HeroMedia({
           sizes={sizes}
           fill
           priority={priority}
+          objectPosition="50% 24%"
+          mobileObjectPosition="50% 22%"
           className="sm:hidden"
         />
       ) : null}
@@ -62,6 +64,8 @@ export function HeroMedia({
         sizes={sizes}
         fill
         priority={priority}
+        objectPosition="50% 28%"
+        mobileObjectPosition="50% 24%"
         className={hasDistinctMobileImage ? "hidden sm:block" : undefined}
       />
     </div>

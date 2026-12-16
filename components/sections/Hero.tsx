@@ -51,7 +51,7 @@ export function HeroSection({
     <section
       aria-labelledby="home-hero-heading"
       className={cn(
-        "bg-ink text-bone relative -mt-[5rem] h-[100svh] min-h-[640px] overflow-hidden",
+        "bg-ink text-bone relative -mt-[5rem] h-[100svh] min-h-[100svh] overflow-hidden",
         className,
       )}
     >

@@ -65,6 +65,8 @@ export function HeroSlideshow({
             sizes="100vw"
             fill
             priority={index === 0}
+            objectPosition="50% 28%"
+            mobileObjectPosition="50% 24%"
           />
         </motion.div>
       </AnimatePresence>
