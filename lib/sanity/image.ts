@@ -47,13 +47,13 @@ function hasMeaningfulCropOrHotspot(image?: SanityImage | null) {
   const crop = image?.crop;
   const hotspot = image?.hotspot;
   const hasCrop =
-    Boolean(crop) &&
+    crop != null &&
     ((crop.top ?? 0) > 0 ||
       (crop.bottom ?? 0) > 0 ||
       (crop.left ?? 0) > 0 ||
       (crop.right ?? 0) > 0);
   const hasHotspot =
-    Boolean(hotspot) &&
+    hotspot != null &&
     (Math.abs((hotspot.x ?? 0.5) - 0.5) > 0.001 ||
       Math.abs((hotspot.y ?? 0.5) - 0.5) > 0.001);
   return hasCrop || hasHotspot;

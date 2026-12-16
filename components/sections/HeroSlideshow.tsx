@@ -15,7 +15,7 @@ type HeroSlideshowProps = {
 
 export function HeroSlideshow({
   images,
-  intervalMs = 5000,
+  intervalMs = 7000,
   className,
 }: HeroSlideshowProps) {
   const slides = (images ?? []).filter(
@@ -54,10 +54,10 @@ export function HeroSlideshow({
         <motion.div
           key={current.asset?._id ?? current.asset?.url ?? index}
           className="absolute inset-0"
-          initial={reduceMotion ? false : { opacity: 0, scale: 1.03 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.8, ease: "easeOut" }}
+          transition={{ duration: reduceMotion ? 0 : 1.2, ease: "easeInOut" }}
         >
           <SanityImage
             image={current}
