@@ -81,18 +81,6 @@ export const aboutPageType = defineType({
       validation: (Rule) => Rule.max(6),
     }),
     defineField({
-      name: "clients",
-      title: "Featured clients",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "reference",
-          to: [{ type: "client" }],
-        }),
-      ],
-      validation: (Rule) => Rule.max(12),
-    }),
-    defineField({
       name: "finalCta",
       title: "Final button",
       type: "cta",

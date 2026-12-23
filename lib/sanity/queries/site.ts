@@ -13,7 +13,6 @@ import {
   publishedFilter,
   sectionVisibilityFragment,
   seoFragment,
-  clientFragment,
 } from "./fragments";
 
 export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings" && ${publishedFilter}][0]{
@@ -72,7 +71,6 @@ export const aboutPageQuery = defineQuery(`*[_type == "aboutPage" && ${published
   story,
   philosophy,
   highlights[]${highlightFragment},
-  clients[]->${clientFragment},
   finalCta${ctaFragment},
   seo${seoFragment}
 }`);

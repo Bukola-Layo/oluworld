@@ -38,8 +38,6 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("service").title("Services"),
       S.documentTypeListItem("clientGallery").title("Client galleries"),
       S.documentTypeListItem("testimonial").title("Testimonials"),
-      S.documentTypeListItem("client").title("Clients"),
-      S.documentTypeListItem("article").title("Journal"),
     ]);
 
 export const newDocumentOptions: NewDocumentOptionsResolver = (previous) =>

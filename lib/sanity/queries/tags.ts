@@ -8,9 +8,7 @@
   category: "category",
   service: "service",
   testimonial: "testimonial",
-  client: "client",
   clientGallery: "clientGallery",
-  article: "article",
 } as const;
 
 export function withSanityTags(...tags: string[]): string[] {

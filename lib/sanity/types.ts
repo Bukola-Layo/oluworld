@@ -157,7 +157,6 @@ export type AboutPage = {
   story?: PortableTextBlock[] | null;
   philosophy?: PortableTextBlock[] | null;
   highlights?: Highlight[] | null;
-  clients?: Client[] | null;
   finalCta?: Cta | null;
   seo?: Seo | null;
 };
@@ -346,27 +345,3 @@ export type ClientGallery = {
   status?: ClientGalleryStatus | null;
 };
 
-export type Client = {
-  _id?: string;
-  name?: string | null;
-  logo?: SanityImage | null;
-  websiteUrl?: string | null;
-  visible?: boolean | null;
-  order?: number | null;
-};
-
-export type Article = {
-  _id?: string;
-  title?: string | null;
-  slug?: string | null;
-  summary?: string | null;
-  coverImage?: SanityImage | null;
-  body?: PortableTextBlock[] | null;
-  category?: string | null;
-  author?: string | null;
-  publishedAt?: string | null;
-  relatedProject?: Pick<ProjectSummary, "_id" | "title" | "slug"> | null;
-  featured?: boolean | null;
-  visible?: boolean | null;
-  seo?: Seo | null;
-};

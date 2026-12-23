@@ -1,7 +1,5 @@
 ﻿import { aboutPageType } from "./documents/about-page";
-import { articleType } from "./documents/article";
 import { categoryType } from "./documents/category";
-import { clientType } from "./documents/client";
 import { clientGalleryType } from "./documents/client-gallery";
 import { homePageType } from "./documents/home-page";
 import { pricePackagePageType } from "./documents/price-package-page";
@@ -31,8 +29,6 @@ export const schemaTypes = [
   serviceType,
   clientGalleryType,
   testimonialType,
-  clientType,
-  articleType,
   heroType,
   galleryVideoType,
   ctaType,

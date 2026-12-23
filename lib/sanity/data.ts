@@ -4,10 +4,8 @@ import { sanityFetch } from "./client";
 import { queries, SANITY_TAGS, withSanityTags } from "./queries";
 import type {
   AboutPage,
-  Article,
   Category,
   CategoryReference,
-  Client,
   GalleryItem,
   HomePage,
   PricePackagePage,
@@ -109,7 +107,7 @@ export async function getProjectDetailMedia(options: {
 export async function getAboutPage(): Promise<AboutPage | null> {
   return sanityFetch<AboutPage | null>({
     query: queries.aboutPageQuery,
-    tags: withSanityTags(SANITY_TAGS.aboutPage, SANITY_TAGS.client),
+    tags: withSanityTags(SANITY_TAGS.aboutPage),
     fallback: null,
   });
 }
@@ -297,35 +295,4 @@ export async function getFeaturedTestimonials(): Promise<Testimonial[]> {
   });
 }
 
-export async function getClients(): Promise<Client[]> {
-  return sanityFetch<Client[]>({
-    query: queries.clientsQuery,
-    tags: withSanityTags(SANITY_TAGS.client),
-    fallback: [],
-  });
-}
 
-export async function getArticles(): Promise<Article[]> {
-  return sanityFetch<Article[]>({
-    query: queries.articlesQuery,
-    tags: withSanityTags(SANITY_TAGS.article),
-    fallback: [],
-  });
-}
-
-export async function getFeaturedArticles(): Promise<Article[]> {
-  return sanityFetch<Article[]>({
-    query: queries.featuredArticlesQuery,
-    tags: withSanityTags(SANITY_TAGS.article),
-    fallback: [],
-  });
-}
-
-export async function getArticleBySlug(slug: string): Promise<Article | null> {
-  return sanityFetch<Article | null>({
-    query: queries.articleBySlugQuery,
-    params: { slug },
-    tags: withSanityTags(SANITY_TAGS.article),
-    fallback: null,
-  });
-}

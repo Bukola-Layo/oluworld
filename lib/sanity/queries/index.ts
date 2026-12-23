@@ -1,9 +1,4 @@
 ﻿import {
-  articleBySlugQuery,
-  articlesQuery,
-  featuredArticlesQuery,
-} from "./articles";
-import {
   clientGalleryByCodeQuery,
   clientGalleryBySlugQuery,
 } from "./client-gallery";
@@ -33,7 +28,6 @@ import {
   siteSettingsQuery,
 } from "./site";
 import {
-  clientsQuery,
   featuredTestimonialsQuery,
   testimonialsQuery,
 } from "./social-proof";
@@ -65,8 +59,4 @@ export const queries = {
   clientGalleryBySlugQuery,
   testimonialsQuery,
   featuredTestimonialsQuery,
-  clientsQuery,
-  articlesQuery,
-  featuredArticlesQuery,
-  articleBySlugQuery,
 };

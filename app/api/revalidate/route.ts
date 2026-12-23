@@ -19,9 +19,7 @@ const TYPE_TAGS: Record<string, string> = {
   category: SANITY_TAGS.category,
   service: SANITY_TAGS.service,
   testimonial: SANITY_TAGS.testimonial,
-  client: SANITY_TAGS.client,
   clientGallery: SANITY_TAGS.clientGallery,
-  article: SANITY_TAGS.article,
 };
 
 const ALL_TAGS = new Set<string>(Object.values(SANITY_TAGS));

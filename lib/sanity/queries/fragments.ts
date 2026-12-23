@@ -192,27 +192,4 @@ export const testimonialFragment = defineQuery(`{
   order
 }`);
 
-export const clientFragment = defineQuery(`{
-  _id,
-  name,
-  logo${imageFragment},
-  websiteUrl,
-  visible,
-  order
-}`);
 
-export const articleFragment = defineQuery(`{
-  _id,
-  title,
-  "slug": slug.current,
-  summary,
-  coverImage${imageFragment},
-  body,
-  category,
-  author,
-  publishedAt,
-  "relatedProject": relatedProject->{_id, title, "slug": slug.current},
-  featured,
-  visible,
-  seo${seoFragment}
-}`);
