@@ -72,6 +72,15 @@ function SparklesIcon(props: NavIconProps) {
   );
 }
 
+function PriceIcon(props: NavIconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20.6 13.6 13.6 20.6a2 2 0 0 1-2.8 0L3.4 13.2a2 2 0 0 1-.6-1.4V4a1 1 0 0 1 1-1h7.8a2 2 0 0 1 1.4.6l7.6 7.6a2 2 0 0 1 0 2.8Z" />
+      <circle cx="7.5" cy="7.5" r="1.5" />
+    </Icon>
+  );
+}
+
 function MailIcon(props: NavIconProps) {
   return (
     <Icon {...props}>
@@ -142,6 +151,7 @@ export function PrimaryNav({
       icon: SparklesIcon,
       items: serviceItems,
     },
+    { name: "Price Package", url: "/price-package", icon: PriceIcon },
     { name: "Client Gallery", url: "/client-gallery", icon: GalleryLockIcon },
     { name: "Contact", url: "/contact", icon: MailIcon },
     { name: "Book a Session", url: "/book-a-session", icon: CalendarIcon, cta: true },

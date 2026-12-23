@@ -10,6 +10,7 @@ import type {
   Client,
   GalleryItem,
   HomePage,
+  PricePackagePage,
   Project,
   ProjectSummary,
   SanityImage,
@@ -109,6 +110,14 @@ export async function getAboutPage(): Promise<AboutPage | null> {
   return sanityFetch<AboutPage | null>({
     query: queries.aboutPageQuery,
     tags: withSanityTags(SANITY_TAGS.aboutPage, SANITY_TAGS.client),
+    fallback: null,
+  });
+}
+
+export async function getPricePackagePage(): Promise<PricePackagePage | null> {
+  return sanityFetch<PricePackagePage | null>({
+    query: queries.pricePackagePageQuery,
+    tags: withSanityTags(SANITY_TAGS.pricePackagePage),
     fallback: null,
   });
 }

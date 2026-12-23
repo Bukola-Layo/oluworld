@@ -15,6 +15,7 @@ const STATIC_PATHS: Array<{
   { path: "/portfolio", changeFrequency: "weekly", priority: 0.9 },
   { path: "/services", changeFrequency: "monthly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/price-package", changeFrequency: "monthly", priority: 0.8 },
   { path: "/book-a-session", changeFrequency: "monthly", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.6 },
 ];

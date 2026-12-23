@@ -3,6 +3,7 @@
   siteSettings: "siteSettings",
   homePage: "homePage",
   aboutPage: "aboutPage",
+  pricePackagePage: "pricePackagePage",
   project: "project",
   category: "category",
   service: "service",

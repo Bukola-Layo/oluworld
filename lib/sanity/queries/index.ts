@@ -26,7 +26,12 @@ import {
   projectMediaQuery,
 } from "./media";
 import { serviceBySlugQuery, servicesQuery } from "./services";
-import { aboutPageQuery, homePageQuery, siteSettingsQuery } from "./site";
+import {
+  aboutPageQuery,
+  homePageQuery,
+  pricePackagePageQuery,
+  siteSettingsQuery,
+} from "./site";
 import {
   clientsQuery,
   featuredTestimonialsQuery,
@@ -41,6 +46,7 @@ export const queries = {
   homePageQuery,
   homeMediaQuery,
   aboutPageQuery,
+  pricePackagePageQuery,
   categoriesQuery,
   categoryBySlugQuery,
   projectsQuery,

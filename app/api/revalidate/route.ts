@@ -14,6 +14,7 @@ const TYPE_TAGS: Record<string, string> = {
   siteSettings: SANITY_TAGS.siteSettings,
   homePage: SANITY_TAGS.homePage,
   aboutPage: SANITY_TAGS.aboutPage,
+  pricePackagePage: SANITY_TAGS.pricePackagePage,
   project: SANITY_TAGS.project,
   category: SANITY_TAGS.category,
   service: SANITY_TAGS.service,

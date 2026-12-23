@@ -59,7 +59,7 @@ export const clientGalleryType = defineType({
       type: "string",
       group: "access",
       description:
-        "Private code shared with the client. Regenerating it immediately invalidates the previous code.",
+        "Private code shared with the client. Publish the gallery (Access & downloads → Status) before sharing the code, or it will not work. Regenerating it immediately invalidates the previous code.",
       components: { input: AccessCodeInput },
       initialValue: () => generateAccessCode(10),
       validation: (Rule) =>
@@ -318,6 +318,8 @@ export const clientGalleryType = defineType({
       title: "Gallery status",
       type: "string",
       group: "access",
+      description:
+        "Set to Published before sharing the access code. Draft and archived galleries cannot be opened by clients.",
       options: {
         list: [
           { title: "Draft", value: "draft" },

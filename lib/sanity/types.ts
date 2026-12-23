@@ -108,7 +108,11 @@ export type SiteSettings = {
   phone?: string | null;
   whatsappNumber?: string | null;
   instagramUrl?: string | null;
+  instagramWeddingsUrl?: string | null;
   facebookUrl?: string | null;
+  twitterUrl?: string | null;
+  pinterestUrl?: string | null;
+  tiktokUrl?: string | null;
   youtubeUrl?: string | null;
   enquiryCta?: Cta | null;
   footerNote?: string | null;
@@ -155,6 +159,73 @@ export type AboutPage = {
   highlights?: Highlight[] | null;
   clients?: Client[] | null;
   finalCta?: Cta | null;
+  seo?: Seo | null;
+};
+
+export type PriceCollection = {
+  _key?: string;
+  label?: string | null;
+  name?: string | null;
+  priceNgn?: string | null;
+  priceUsd?: string | null;
+  note?: string | null;
+  features?: string[] | null;
+  image?: SanityImage | null;
+  cta?: Cta | null;
+};
+
+export type PriceRow = {
+  _key?: string;
+  service?: string | null;
+  priceNgn?: string | null;
+  priceUsd?: string | null;
+};
+
+export type PriceDetail = {
+  _key?: string;
+  title?: string | null;
+  description?: string | null;
+};
+
+export type PricePackagePage = {
+  title?: string | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  location?: string | null;
+  heroImage?: SanityImage | null;
+  heroCta?: Cta | null;
+  collectionsEyebrow?: string | null;
+  collectionsHeading?: string | null;
+  collectionsIntro?: string | null;
+  collections?: PriceCollection[] | null;
+  motionEyebrow?: string | null;
+  motionHeading?: string | null;
+  motionItems?: PriceDetail[] | null;
+  motionNote?: string | null;
+  motionCta?: Cta | null;
+  enhancementsEyebrow?: string | null;
+  enhancementsHeading?: string | null;
+  enhancements?: PriceRow[] | null;
+  printsHeading?: string | null;
+  prints?: PriceRow[] | null;
+  enhancementsNote?: string | null;
+  galleryHeading?: string | null;
+  galleryImages?: SanityImage[] | null;
+  termsEyebrow?: string | null;
+  termsHeading?: string | null;
+  bookingProcess?: string | null;
+  bookingTerms?: string | null;
+  deliveryHeading?: string | null;
+  deliveryRows?: PriceDetail[] | null;
+  deliveryNote?: string | null;
+  faqHeading?: string | null;
+  faqs?: FaqItem[] | null;
+  finalEyebrow?: string | null;
+  finalHeading?: string | null;
+  finalCta?: Cta | null;
+  contactLinks?: Cta[] | null;
+  currencyNote?: string | null;
   seo?: Seo | null;
 };
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,7 @@ function toGridImages(images: ClientGalleryImage[] | null | undefined, prefix: s
     return [{
       ...image,
       _key: image._key,
-      _id: `${prefix}:${image._key}`,
+      gridId: `${prefix}:${image._key}`,
       categoryName: categoryName ?? null,
     } satisfies GridImage];
   });
@@ -92,10 +92,10 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
   const visibleImages = safeActiveTab === "all"
     ? allImages
     : safeActiveTab === "favourites"
-      ? allImages.filter((image) => favouriteIds.has(image._id))
+      ? allImages.filter((image) => favouriteIds.has(image.gridId))
       : categories.find((category) => category.key === safeActiveTab)?.images ?? [];
   const activeCategory = categories.find((category) => category.key === safeActiveTab);
-  const favouriteCount = allImages.filter((image) => favouriteIds.has(image._id)).length;
+  const favouriteCount = allImages.filter((image) => favouriteIds.has(image.gridId)).length;
 
   function toggleFavourite(id: string) {
     setFavouriteIds((current) => {

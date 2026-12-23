@@ -31,7 +31,13 @@ export function urlForImage(source: SanityImageSource) {
 
 export function getImageUrl(image?: SanityImage | null) {
   if (!image?.asset) return null;
-  if (image.asset._id) return urlForImage(image).url();
+  if (image.asset._id) {
+    return urlForImage({
+      asset: image.asset,
+      crop: image.crop ?? undefined,
+      hotspot: image.hotspot ?? undefined,
+    }).url();
+  }
   return image.asset.url ?? null;
 }
 

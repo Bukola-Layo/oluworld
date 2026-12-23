@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, type TouchEvent } from "react";
 import { SanityImage } from "@/components/media/SanityImage";
@@ -87,7 +87,7 @@ export function ClientLightbox({
 
   if (!item) return null;
   const alt = altFor(item, index, galleryTitle);
-  const favourite = favouriteIds.has(item._id);
+  const favourite = favouriteIds.has(item.gridId);
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -119,7 +119,7 @@ export function ClientLightbox({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onToggleFavourite(item._id)}
+            onClick={() => onToggleFavourite(item.gridId)}
             aria-label={favourite ? "Remove from favourites" : "Add to favourites"}
             aria-pressed={favourite}
             className={cn(

@@ -78,6 +78,31 @@ export const packageFragment = defineQuery(`{
   visible
 }`);
 
+export const priceCollectionFragment = defineQuery(`{
+  _key,
+  label,
+  name,
+  priceNgn,
+  priceUsd,
+  note,
+  features,
+  image${imageFragment},
+  cta${ctaFragment}
+}`);
+
+export const priceRowFragment = defineQuery(`{
+  _key,
+  service,
+  priceNgn,
+  priceUsd
+}`);
+
+export const priceDetailFragment = defineQuery(`{
+  _key,
+  title,
+  description
+}`);
+
 export const highlightFragment = defineQuery(`{
   title,
   description

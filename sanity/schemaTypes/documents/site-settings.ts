@@ -51,8 +51,32 @@ export const siteSettingsType = defineType({
       validation: (Rule) => Rule.custom(validateExternalUrl),
     }),
     defineField({
+      name: "instagramWeddingsUrl",
+      title: "Instagram (Weddings) URL",
+      type: "string",
+      validation: (Rule) => Rule.custom(validateExternalUrl),
+    }),
+    defineField({
       name: "facebookUrl",
       title: "Facebook URL",
+      type: "string",
+      validation: (Rule) => Rule.custom(validateExternalUrl),
+    }),
+    defineField({
+      name: "twitterUrl",
+      title: "X (Twitter) URL",
+      type: "string",
+      validation: (Rule) => Rule.custom(validateExternalUrl),
+    }),
+    defineField({
+      name: "pinterestUrl",
+      title: "Pinterest URL",
+      type: "string",
+      validation: (Rule) => Rule.custom(validateExternalUrl),
+    }),
+    defineField({
+      name: "tiktokUrl",
+      title: "TikTok URL",
       type: "string",
       validation: (Rule) => Rule.custom(validateExternalUrl),
     }),

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
@@ -14,7 +14,7 @@ const ClientLightbox = dynamic(
 
 export type GridImage = ClientGalleryImage & {
   _key: string;
-  _id: string;
+  gridId: string;
   categoryName?: string | null;
 };
 
@@ -76,10 +76,10 @@ export function GalleryGrid({
         {images.map((image, index) => {
           const alt = altFor(image, index, galleryTitle);
           const ratio = getImageAspectRatio(image);
-          const favourite = favouriteIds.has(image._id);
+          const favourite = favouriteIds.has(image.gridId);
 
           return (
-            <li key={image._id} className="mb-4 break-inside-avoid">
+            <li key={image.gridId} className="mb-4 break-inside-avoid">
               <div className="group bg-ash/30 relative overflow-hidden">
                 <button
                   ref={(node) => {
@@ -106,7 +106,7 @@ export function GalleryGrid({
                 <div className="absolute right-3 bottom-3 flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onToggleFavourite(image._id)}
+                    onClick={() => onToggleFavourite(image.gridId)}
                     aria-label={favourite ? "Remove from favourites" : "Add to favourites"}
                     aria-pressed={favourite}
                     className={cn(

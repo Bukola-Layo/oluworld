@@ -19,5 +19,9 @@ export default defineConfig({
     defineSingleton({ documentId: "siteSettings", schemaType: "siteSettings" }),
     defineSingleton({ documentId: "homePage", schemaType: "homePage" }),
     defineSingleton({ documentId: "aboutPage", schemaType: "aboutPage" }),
+    defineSingleton({
+      documentId: "pricePackagePage",
+      schemaType: "pricePackagePage",
+    }),
   ],
 });
