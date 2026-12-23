@@ -1,10 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Container } from "@/components/layout/Container";
+import { SanityImage } from "@/components/media/SanityImage";
 import type { ClientGallery, ClientGalleryCategory, ClientGalleryImage } from "@/lib/sanity/types";
 import { GalleryGrid, type GridImage } from "./GalleryGrid";
 import { cn } from "@/lib/utils/cn";
+
+const PORTFOLIO_COVER_SRC = "/portfolio-cover.jpeg";
 
 function formatEventDate(value?: string | null) {
   if (!value) return null;
@@ -89,6 +94,7 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
       : "all";
 
   const eventDate = formatEventDate(gallery.eventDate);
+  const heroImage = gallery.coverImage ?? allImages[0] ?? null;
   const visibleImages = safeActiveTab === "all"
     ? allImages
     : safeActiveTab === "favourites"
@@ -117,33 +123,67 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
   }
 
   return (
-    <main className="bg-paper text-fg min-h-screen">
-      <section className="border-ash/50 border-b">
-        <div className="mx-auto max-w-350 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <p className="text-stone text-[0.72rem] font-medium tracking-[0.24em] uppercase">
+    <div className="bg-paper text-fg">
+      <section
+        aria-label={`${gallery.title || "Client"} gallery hero`}
+        className="relative isolate -mt-24 flex min-h-[100svh] flex-col justify-end overflow-hidden"
+      >
+        <div className="absolute inset-0 -z-10 bg-ink">
+          {heroImage ? (
+            <SanityImage
+              image={heroImage}
+              alt=""
+              sizes="100vw"
+              fill
+              fit="cover"
+              priority
+              className="object-cover"
+            />
+          ) : (
+            <Image
+              src={PORTFOLIO_COVER_SRC}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+            />
+          )}
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/25"
+        />
+
+        <Container className="relative pb-12 pt-44 sm:pb-16 sm:pt-56 lg:pt-64">
+          <p className="text-bone/70 text-[0.7rem] font-medium tracking-[0.3em] uppercase">
             Private gallery
           </p>
           <div className="mt-5 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <h1 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-5xl leading-[0.95] font-semibold tracking-tight text-balance text-bone sm:text-7xl lg:text-8xl">
                 {gallery.title || "Your gallery"}
               </h1>
-              <p className="text-stone mt-5 text-base leading-relaxed sm:text-lg">
+              <p className="text-bone/75 mt-6 max-w-2xl text-base leading-relaxed sm:text-lg">
                 {gallery.clientName ? `Prepared for ${gallery.clientName}.` : "Your photographs are ready to view."}
                 {eventDate ? ` ${eventDate}.` : ""}
               </p>
               {gallery.introduction ? (
-                <p className="text-fg/80 mt-4 max-w-2xl text-base leading-relaxed">
+                <p className="text-bone/65 mt-4 max-w-2xl text-base leading-relaxed">
                   {gallery.introduction}
                 </p>
               ) : null}
+              <p className="text-bone/55 mt-6 text-sm">
+                {allImages.length} {allImages.length === 1 ? "photograph" : "photographs"}
+                {categories.length > 0 ? ` across ${categories.length} ${categories.length === 1 ? "category" : "categories"}` : ""}
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               {gallery.allowZipDownloads && allImages.length > 0 ? (
                 <a
                   href={`/api/client-gallery/${encodeURIComponent(slug)}/download-all`}
-                  className="bg-fg text-paper hover:bg-fg/88 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-3 text-sm font-medium tracking-[0.04em] transition-colors"
+                  className="bg-bone text-ink hover:bg-gold inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-xs font-medium tracking-[0.16em] uppercase transition-colors"
                 >
                   Download all images
                 </a>
@@ -152,18 +192,13 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
                 type="button"
                 onClick={handleLogout}
                 disabled={busy}
-                className="border-ash text-fg hover:border-fg inline-flex min-h-11 items-center justify-center rounded-full border px-5 py-3 text-sm font-medium tracking-[0.04em] transition-colors disabled:opacity-60"
+                className="border-bone/50 text-bone hover:border-bone hover:bg-bone/10 inline-flex min-h-11 items-center justify-center rounded-full border px-6 py-3 text-xs font-medium tracking-[0.16em] uppercase transition-colors disabled:opacity-60"
               >
                 {busy ? "Closing..." : "Close gallery"}
               </button>
             </div>
           </div>
-
-          <p className="text-stone mt-8 text-sm">
-            {allImages.length} {allImages.length === 1 ? "photograph" : "photographs"}
-            {categories.length > 0 ? ` across ${categories.length} ${categories.length === 1 ? "category" : "categories"}` : ""}
-          </p>
-        </div>
+        </Container>
       </section>
 
       <section className="mx-auto max-w-350 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -265,6 +300,6 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

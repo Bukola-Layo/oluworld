@@ -1,8 +1,9 @@
-﻿import Image from "next/image";
+﻿import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccessForm } from "@/components/client-gallery/AccessForm";
+import { Container } from "@/components/layout/Container";
 import { sanityFetch } from "@/lib/sanity/client";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -16,14 +17,14 @@ export const metadata: Metadata = buildMetadata({
 
 type CoverResult = {
   imageUrl?: string | null;
-  alt?: string | null;
 };
+
+const PORTFOLIO_COVER_SRC = "/portfolio-cover.jpeg";
 
 async function getAccessCover(): Promise<CoverResult> {
   return sanityFetch<CoverResult>({
     query: `*[_type == "project" && category->slug.current == "wedding" && defined(coverImage.asset)] | order(featured desc, coalesce(coverImage.asset->metadata.dimensions.width, 0) desc)[0]{
-      "imageUrl": coverImage.asset->url,
-      "alt": coalesce(coverImage.alt, title, "Wedding photograph")
+      "imageUrl": coverImage.asset->url
     }`,
     tags: ["project"],
     revalidate: 3600,
@@ -33,50 +34,38 @@ async function getAccessCover(): Promise<CoverResult> {
 
 export default async function ClientGalleryAccessPage() {
   const cover = await getAccessCover();
+  const coverSrc = cover.imageUrl || PORTFOLIO_COVER_SRC;
 
   return (
-    <main className="bg-[#0d0d0d]">
-      <section className="mx-auto grid min-h-[calc(100svh-5rem)] max-w-[1600px] lg:grid-cols-2">
-        <div className="relative min-h-[52svh] overflow-hidden bg-[#1a1816] lg:min-h-full">
-          {cover.imageUrl ? (
-            <Image
-              src={cover.imageUrl}
-              alt={cover.alt || "Wedding photograph"}
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover grayscale"
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(145deg,#3a3632_0%,#141312_55%,#0d0d0d_100%)]"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/10"
+    <div className="bg-ink">
+      <section
+        aria-label="Client gallery access"
+        className="relative isolate -mt-24 flex min-h-[100svh] flex-col justify-end overflow-hidden"
+      >
+        <div className="absolute inset-0 -z-10 bg-ink">
+          <Image
+            src={coverSrc}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
           />
-          <div className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8">
-            <Image
-              src="/oluworld-logo.png"
-              alt="Oluworld Photography"
-              width={694}
-              height={531}
-              className="h-10 w-auto sm:h-12"
-            />
-          </div>
         </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/25"
+        />
 
-        <div className="flex items-center bg-[#0d0d0d] px-6 py-14 text-[#f6f5f3] sm:px-10 lg:px-16 xl:px-24">
-          <div className="mx-auto w-full max-w-md">
-            <p className="text-[0.72rem] font-medium tracking-[0.28em] text-[#d86c2c] uppercase">
+        <Container className="relative pb-12 pt-44 sm:pb-16 sm:pt-56 lg:pt-64">
+          <div className="max-w-lg">
+            <p className="text-bone/70 text-[0.7rem] font-medium tracking-[0.3em] uppercase">
               Client Galleries
             </p>
-            <h1 className="font-display mt-6 text-4xl leading-[1.05] tracking-tight text-[#f6f5f3] sm:text-5xl xl:text-6xl">
+            <h1 className="font-display mt-5 text-5xl leading-[0.95] font-semibold tracking-tight text-balance text-bone sm:text-7xl lg:text-8xl">
               Your photos are waiting.
             </h1>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-[#f6f5f3]/68">
+            <p className="text-bone/75 mt-6 max-w-md text-base leading-relaxed sm:text-lg">
               Enter the private gallery code we sent you to view your
               photographs. No sign-in needed.
             </p>
@@ -85,18 +74,16 @@ export default async function ClientGalleryAccessPage() {
               <AccessForm />
             </Suspense>
 
-            <div className="mt-10 border-t border-[#f6f5f3]/10 pt-6">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-sm text-[#f6f5f3]/55 transition-colors hover:text-[#f6f5f3]"
-              >
-                <span aria-hidden="true">←</span>
-                Back to website
-              </Link>
-            </div>
+            <Link
+              href="/"
+              className="mt-8 inline-flex items-center gap-2 text-sm text-bone/55 transition-colors hover:text-bone"
+            >
+              <span aria-hidden="true">←</span>
+              Back to website
+            </Link>
           </div>
-        </div>
+        </Container>
       </section>
-    </main>
+    </div>
   );
 }
