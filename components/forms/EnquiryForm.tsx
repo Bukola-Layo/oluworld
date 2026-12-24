@@ -2,64 +2,129 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics/track";
-import {
-  SERVICE_OPTIONS,
-  type EnquiryFieldErrors,
-  type ServiceOption,
-} from "@/lib/validation/enquiry";
 import { cn } from "@/lib/utils/cn";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
 type Props = {
-  services?: Array<{ title?: string | null }> | null;
+  contactEmail?: string | null;
   whatsappUrl?: string | null;
   botChallengeSiteKey?: string | null;
 };
 
-const initialErrors: EnquiryFieldErrors = {};
-
-function validateClient(values: {
-  fullName: string;
+type FormValues = {
+  firstName: string;
+  lastName: string;
   email: string;
+  instagram: string;
   phone: string;
-  service: string;
-  preferredDate: string;
-  location: string;
-  budget: string;
-  message: string;
-}) {
-  const errors: EnquiryFieldErrors = {};
-  if (values.fullName.trim().length < 2) errors.fullName = "Please enter your full name.";
+  weddingDate: string;
+  weddingLocation: string;
+  receptionDate: string;
+  receptionLocation: string;
+  weddingDetails: string;
+  aboutYou: string;
+  drawsYou: string;
+  website: string;
+};
+
+type FieldErrors = Partial<Record<keyof FormValues, string>>;
+
+const initialValues: FormValues = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  instagram: "",
+  phone: "",
+  weddingDate: "",
+  weddingLocation: "",
+  receptionDate: "",
+  receptionLocation: "",
+  weddingDetails: "",
+  aboutYou: "",
+  drawsYou: "",
+  website: "",
+};
+
+function validateClient(values: FormValues): FieldErrors {
+  const errors: FieldErrors = {};
+  if (values.firstName.trim().length < 1) {
+    errors.firstName = "Please enter your first name.";
+  }
+  if (values.lastName.trim().length < 1) {
+    errors.lastName = "Please enter your last name.";
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
     errors.email = "Please enter a valid email address.";
   }
-  if (values.phone && !/^[+\d\s().-]+$/.test(values.phone.trim())) {
+  if (!values.phone.trim()) {
+    errors.phone = "Please enter your phone number.";
+  } else if (!/^[+\d\s().-]+$/.test(values.phone.trim())) {
     errors.phone = "Please enter a valid phone number.";
   }
-  if (values.message.trim().length < 10) {
-    errors.message = "Please enter at least 10 characters.";
+  if (!values.weddingDate.trim()) {
+    errors.weddingDate = "Please select your wedding date.";
+  } else if (Number.isNaN(Date.parse(values.weddingDate))) {
+    errors.weddingDate = "Please enter a valid date.";
+  }
+  if (
+    values.receptionDate.trim() &&
+    Number.isNaN(Date.parse(values.receptionDate))
+  ) {
+    errors.receptionDate = "Please enter a valid date.";
+  }
+  if (values.weddingLocation.trim().length < 1) {
+    errors.weddingLocation = "Please enter your wedding location.";
   }
   return errors;
 }
 
-export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Props) {
+function mapServerErrors(serverErrors?: Record<string, string>): FieldErrors {
+  if (!serverErrors) return {};
+  const mapped: FieldErrors = {};
+  if (serverErrors.fullName) mapped.firstName = serverErrors.fullName;
+  if (serverErrors.email) mapped.email = serverErrors.email;
+  if (serverErrors.phone) mapped.phone = serverErrors.phone;
+  if (serverErrors.preferredDate) mapped.weddingDate = serverErrors.preferredDate;
+  if (serverErrors.location) mapped.weddingLocation = serverErrors.location;
+  return mapped;
+}
+
+function composeMessage(values: FormValues) {
+  const sections = [
+    `Wedding enquiry from ${values.firstName.trim()} ${values.lastName.trim()}`,
+    values.instagram.trim() ? `Instagram: ${values.instagram.trim()}` : "",
+    values.receptionDate.trim()
+      ? `Reception date: ${values.receptionDate.trim()}`
+      : "",
+    values.receptionLocation.trim()
+      ? `Reception location: ${values.receptionLocation.trim()}`
+      : "",
+    values.weddingDetails.trim()
+      ? `Tell us about your wedding: ${values.weddingDetails.trim()}`
+      : "",
+    values.aboutYou.trim()
+      ? `Tell us all about you two!: ${values.aboutYou.trim()}`
+      : "",
+    values.drawsYou.trim()
+      ? `What draws you to our work?: ${values.drawsYou.trim()}`
+      : "",
+  ].filter(Boolean);
+
+  return sections.join("\n").slice(0, 3000);
+}
+
+export function EnquiryForm({
+  contactEmail,
+  whatsappUrl,
+  botChallengeSiteKey,
+}: Props) {
   const startedAt = useRef<number | null>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState<string | null>(null);
-  const [errors, setErrors] = useState<EnquiryFieldErrors>(initialErrors);
-  const [values, setValues] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    service: "",
-    preferredDate: "",
-    location: "",
-    budget: "",
-    message: "",
-    website: "",
-  });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [values, setValues] = useState<FormValues>(initialValues);
   const [botToken, setBotToken] = useState("");
   const turnstileContainer = useRef<HTMLDivElement>(null);
 
@@ -100,7 +165,8 @@ export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Prop
       render();
     } else {
       script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.async = true;
       script.defer = true;
       script.onload = render;
@@ -113,7 +179,7 @@ export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Prop
     };
   }, [botChallengeSiteKey]);
 
-  const update = (field: keyof typeof values, value: string) => {
+  const update = (field: keyof FormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
@@ -137,7 +203,14 @@ export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Prop
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          ...values,
+          fullName: `${values.firstName.trim()} ${values.lastName.trim()}`.trim(),
+          email: values.email.trim(),
+          phone: values.phone.trim(),
+          service: "Wedding",
+          preferredDate: values.weddingDate,
+          location: values.weddingLocation.trim(),
+          message: composeMessage(values),
+          website: values.website,
           formStartedAt: startedAt.current ?? Date.now(),
           botToken,
         }),
@@ -145,10 +218,10 @@ export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Prop
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
-        fieldErrors?: EnquiryFieldErrors;
+        fieldErrors?: Record<string, string>;
       };
       if (!res.ok || !data.ok) {
-        if (data.fieldErrors) setErrors(data.fieldErrors);
+        setErrors(mapServerErrors(data.fieldErrors));
         setServerError(data.error ?? "Something went wrong. Please try again.");
         setStatus("error");
         track("enquiry_error", { reason: "submission", stage: "server" });
@@ -157,131 +230,335 @@ export function EnquiryForm({ services, whatsappUrl, botChallengeSiteKey }: Prop
       }
 
       setStatus("success");
-      setValues({
-        fullName: "",
-        email: "",
-        phone: "",
-        service: "",
-        preferredDate: "",
-        location: "",
-        budget: "",
-        message: "",
-        website: "",
-      });
+      setValues(initialValues);
       startedAt.current = Date.now();
       track("enquiry_submit", { source: "contact-form" });
       statusRef.current?.focus();
     } catch {
-      setServerError("We could not send your enquiry. Please try again or use a direct contact option.");
+      setServerError(
+        "We could not send your enquiry. Please try again or use a direct contact option.",
+      );
       setStatus("error");
       track("enquiry_error", { reason: "network", stage: "client" });
       statusRef.current?.focus();
     }
   };
 
-  const serviceOptions: ServiceOption[] = [...SERVICE_OPTIONS];
-  for (const item of services ?? []) {
-    if (item.title && !(serviceOptions as readonly string[]).includes(item.title)) {
-      serviceOptions.push(item.title as ServiceOption);
-    }
-  }
-
+  const labelClass = "block font-sans text-sm font-medium text-fg";
+  const required = (
+    <span className="text-accent" aria-hidden="true">
+      *
+    </span>
+  );
   const fieldClass =
-    "border-ash/60 bg-transparent text-fg placeholder:text-stone/70 focus:border-accent focus:ring-accent/30 mt-2 w-full border px-4 py-3 text-sm outline-none focus:ring-2";
-  const labelClass = "text-fg/80 block text-xs font-medium tracking-[0.12em] uppercase";
+    "border-ash/70 bg-transparent text-fg placeholder:text-stone/60 focus:border-accent focus-visible:outline-2 focus-visible:outline-accent mt-1.5 w-full rounded border p-2 font-sans text-sm outline-none";
+
+  const renderError = (field: keyof FormValues) =>
+    errors[field] ? (
+      <p className="text-accent mt-1 font-sans text-xs">{errors[field]}</p>
+    ) : null;
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6" noValidate>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div>
-          <label htmlFor="fullName" className={labelClass}>Full name *</label>
-          <input id="fullName" name="fullName" autoComplete="name" required value={values.fullName} onChange={(e) => update("fullName", e.target.value)} className={fieldClass} aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "fullName-error" : undefined} />
-          {errors.fullName ? <p id="fullName-error" className="text-accent mt-1 text-xs">{errors.fullName}</p> : null}
+    <form onSubmit={onSubmit} className="space-y-4 font-sans" noValidate>
+      <div className="flex gap-4">
+        <div className="w-full">
+          <label htmlFor="firstName" className={labelClass}>
+            First Name{required}
+          </label>
+          <input
+            id="firstName"
+            name="firstName"
+            required
+            autoComplete="given-name"
+            placeholder="John"
+            value={values.firstName}
+            onChange={(e) => update("firstName", e.target.value)}
+            className={fieldClass}
+            aria-invalid={Boolean(errors.firstName)}
+            aria-describedby={errors.firstName ? "firstName-error" : undefined}
+          />
+          {renderError("firstName")}
         </div>
-        <div>
-          <label htmlFor="email" className={labelClass}>Email *</label>
-          <input id="email" name="email" type="email" autoComplete="email" required value={values.email} onChange={(e) => update("email", e.target.value)} className={fieldClass} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />
-          {errors.email ? <p id="email-error" className="text-accent mt-1 text-xs">{errors.email}</p> : null}
-        </div>
-        <div>
-          <label htmlFor="phone" className={labelClass}>Phone</label>
-          <input id="phone" name="phone" type="tel" autoComplete="tel" value={values.phone} onChange={(e) => update("phone", e.target.value)} className={fieldClass} />
-        </div>
-        <div>
-          <label htmlFor="service" className={labelClass}>Service</label>
-          <select id="service" name="service" value={values.service} onChange={(e) => update("service", e.target.value)} className={fieldClass}>
-            <option value="">Select a service</option>
-            {serviceOptions.map((service) => (
-              <option key={service} value={service}>{service}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="preferredDate" className={labelClass}>Preferred date</label>
-          <input id="preferredDate" name="preferredDate" type="date" value={values.preferredDate} onChange={(e) => update("preferredDate", e.target.value)} className={fieldClass} />
-        </div>
-        <div>
-          <label htmlFor="location" className={labelClass}>Location</label>
-          <input id="location" name="location" autoComplete="address-level2" value={values.location} onChange={(e) => update("location", e.target.value)} className={fieldClass} />
-        </div>
-        <div className="sm:col-span-2">
-          <label htmlFor="budget" className={labelClass}>Budget</label>
-          <input id="budget" name="budget" value={values.budget} onChange={(e) => update("budget", e.target.value)} className={fieldClass} />
+        <div className="w-full">
+          <label htmlFor="lastName" className={labelClass}>
+            Last Name{required}
+          </label>
+          <input
+            id="lastName"
+            name="lastName"
+            required
+            autoComplete="family-name"
+            placeholder="Doe"
+            value={values.lastName}
+            onChange={(e) => update("lastName", e.target.value)}
+            className={fieldClass}
+            aria-invalid={Boolean(errors.lastName)}
+            aria-describedby={errors.lastName ? "lastName-error" : undefined}
+          />
+          {renderError("lastName")}
         </div>
       </div>
 
       <div>
-        <label htmlFor="message" className={labelClass}>Message *</label>
-        <textarea id="message" name="message" rows={6} required value={values.message} onChange={(e) => update("message", e.target.value)} className={cn(fieldClass, "resize-y")} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} />
-        {errors.message ? <p id="message-error" className="text-accent mt-1 text-xs">{errors.message}</p> : null}
+        <label htmlFor="email" className={labelClass}>
+          Email{required}
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="example@gmail.com"
+          value={values.email}
+          onChange={(e) => update("email", e.target.value)}
+          className={fieldClass}
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? "email-error" : undefined}
+        />
+        {renderError("email")}
+      </div>
+
+      <div>
+        <label htmlFor="instagram" className={labelClass}>
+          Instagram Handle
+        </label>
+        <input
+          id="instagram"
+          name="instagram"
+          placeholder="@yourhandle"
+          value={values.instagram}
+          onChange={(e) => update("instagram", e.target.value)}
+          className={fieldClass}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="phone" className={labelClass}>
+          Phone Number{required}
+        </label>
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          required
+          autoComplete="tel"
+          placeholder="(123) 456-7890"
+          value={values.phone}
+          onChange={(e) => update("phone", e.target.value)}
+          className={fieldClass}
+          aria-invalid={Boolean(errors.phone)}
+          aria-describedby={errors.phone ? "phone-error" : undefined}
+        />
+        {renderError("phone")}
+      </div>
+
+      <div>
+        <label htmlFor="weddingDate" className={labelClass}>
+          Wedding Date{required}
+        </label>
+        <input
+          id="weddingDate"
+          name="weddingDate"
+          type="date"
+          required
+          value={values.weddingDate}
+          onChange={(e) => update("weddingDate", e.target.value)}
+          className={fieldClass}
+          aria-invalid={Boolean(errors.weddingDate)}
+          aria-describedby={errors.weddingDate ? "weddingDate-error" : undefined}
+        />
+        {renderError("weddingDate")}
+      </div>
+
+      <div>
+        <label htmlFor="weddingLocation" className={labelClass}>
+          Wedding Location{required}
+        </label>
+        <input
+          id="weddingLocation"
+          name="weddingLocation"
+          required
+          autoComplete="address-level2"
+          placeholder="City, State"
+          value={values.weddingLocation}
+          onChange={(e) => update("weddingLocation", e.target.value)}
+          className={fieldClass}
+          aria-invalid={Boolean(errors.weddingLocation)}
+          aria-describedby={
+            errors.weddingLocation ? "weddingLocation-error" : undefined
+          }
+        />
+        {renderError("weddingLocation")}
+      </div>
+
+      <div>
+        <label htmlFor="receptionDate" className={labelClass}>
+          Reception Date
+        </label>
+        <input
+          id="receptionDate"
+          name="receptionDate"
+          type="date"
+          value={values.receptionDate}
+          onChange={(e) => update("receptionDate", e.target.value)}
+          className={fieldClass}
+          aria-invalid={Boolean(errors.receptionDate)}
+          aria-describedby={
+            errors.receptionDate ? "receptionDate-error" : undefined
+          }
+        />
+        {renderError("receptionDate")}
+      </div>
+
+      <div>
+        <label htmlFor="receptionLocation" className={labelClass}>
+          Reception Location
+        </label>
+        <input
+          id="receptionLocation"
+          name="receptionLocation"
+          autoComplete="address-level2"
+          placeholder="City, State"
+          value={values.receptionLocation}
+          onChange={(e) => update("receptionLocation", e.target.value)}
+          className={fieldClass}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="weddingDetails" className={labelClass}>
+          Tell us about your wedding
+        </label>
+        <textarea
+          id="weddingDetails"
+          name="weddingDetails"
+          rows={3}
+          placeholder="What coverage do you require? What's your vision? What does it look like?"
+          value={values.weddingDetails}
+          onChange={(e) => update("weddingDetails", e.target.value)}
+          className={cn(fieldClass, "resize-y")}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="aboutYou" className={labelClass}>
+          Tell us all about you two!
+        </label>
+        <textarea
+          id="aboutYou"
+          name="aboutYou"
+          rows={3}
+          placeholder="Your proposal, best dates, favourite memory, interest/hobbies, etc."
+          value={values.aboutYou}
+          onChange={(e) => update("aboutYou", e.target.value)}
+          className={cn(fieldClass, "resize-y")}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="drawsYou" className={labelClass}>
+          What draws you to our work?
+        </label>
+        <textarea
+          id="drawsYou"
+          name="drawsYou"
+          rows={3}
+          value={values.drawsYou}
+          onChange={(e) => update("drawsYou", e.target.value)}
+          className={cn(fieldClass, "resize-y")}
+        />
       </div>
 
       <div className="absolute left-[-9999px]" aria-hidden="true">
         <label htmlFor="website">Website</label>
-        <input id="website" name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => update("website", e.target.value)} />
+        <input
+          id="website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={values.website}
+          onChange={(e) => update("website", e.target.value)}
+        />
       </div>
 
-      {botChallengeSiteKey ? <div ref={turnstileContainer} className="min-h-[65px]" /> : null}
+      {botChallengeSiteKey ? (
+        <div ref={turnstileContainer} className="min-h-[65px]" />
+      ) : null}
 
       <div ref={statusRef} tabIndex={-1} aria-live="polite" className="sr-only">
-        {status === "success" ? "Your enquiry has been sent." : status === "error" ? (serverError ?? "Submission failed.") : ""}
+        {status === "success"
+          ? "Your enquiry has been sent."
+          : status === "error"
+            ? serverError ?? "Submission failed."
+            : ""}
       </div>
 
       {status === "success" ? (
         <p className="border-accent/40 bg-accent/10 text-fg border px-4 py-3 text-sm">
           Thank you. Your enquiry has been sent. I&apos;ll be in touch soon.
           {whatsappUrl ? (
-            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="ml-2 underline">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-2 underline"
+            >
               Message on WhatsApp instead
             </a>
           ) : null}
         </p>
       ) : null}
       {status === "error" && serverError ? (
-        <p className="border-accent/40 bg-accent/10 text-fg border px-4 py-3 text-sm">{serverError}</p>
+        <p className="border-accent/40 bg-accent/10 text-fg border px-4 py-3 text-sm">
+          {serverError}
+        </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div>
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="bg-ink text-bone hover:bg-accent focus-visible:bg-accent dark:bg-bone dark:text-ink dark:hover:bg-accent dark:hover:text-bone dark:focus-visible:bg-accent dark:focus-visible:text-bone inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-sm font-medium transition-colors disabled:opacity-60"
+          className="bg-ink text-bone hover:bg-accent dark:bg-bone dark:text-ink dark:hover:bg-accent dark:hover:text-bone inline-flex items-center gap-2 rounded-sm px-6 py-4 text-base font-semibold transition disabled:opacity-60"
         >
-          {status === "submitting" ? "Sending…" : "Send enquiry"}
+          <span className="relative z-10 flex items-center gap-2">
+            {status === "submitting" ? "Sending…" : "Send Message"}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 7h10v10" />
+              <path d="M7 17 17 7" />
+            </svg>
+          </span>
         </button>
-        {whatsappUrl ? (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => track("whatsapp_click", { location: "contact-form" })}
-            className="text-fg/80 hover:text-fg text-sm underline"
-          >
-            Prefer WhatsApp?
-          </a>
-        ) : null}
       </div>
+
+      <p className="text-stone text-sm">
+        Fields marked with * are required. Your details are only used to respond
+        to this enquiry.
+        {contactEmail ? (
+          <>
+            {" "}
+            For anything else, email us at{" "}
+            <a
+              href={`mailto:${contactEmail}`}
+              className="text-fg underline underline-offset-2"
+            >
+              {contactEmail}
+            </a>
+            .
+          </>
+        ) : null}
+      </p>
     </form>
   );
 }
-

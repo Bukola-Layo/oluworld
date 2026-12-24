@@ -11,7 +11,7 @@ Website for Oluworld Photography, built with Next.js and Sanity. The site presen
 - Tailwind CSS v4
 - Sanity Studio v6 with `next-sanity`
 - Motion and GSAP for animation
-- Resend for enquiry email delivery
+- FormSubmit for enquiry email delivery
 - Cloudflare Turnstile for optional bot protection
 
 ## Features
@@ -21,7 +21,7 @@ Website for Oluworld Photography, built with Next.js and Sanity. The site presen
 - Lightbox for gallery media with keyboard and screen-reader support
 - Service pages with packages, calls to action, and project-gallery fallback
 - About, contact, testimonials, and FAQ sections
-- Enquiry form with validation, origin checks, rate limiting, optional Turnstile, and Resend delivery
+- Enquiry form with validation, origin checks, rate limiting, optional Turnstile, and FormSubmit delivery
 - Session booking through a Google Calendar Appointment Schedule
 - Floating WhatsApp contact button
 - Light and dark theme
@@ -66,15 +66,13 @@ See `.env.example` for the full template.
 | `NEXT_PUBLIC_WHATSAPP_PHONE_NUMBER`       | No       | WhatsApp number in international format without `+` or a leading `0` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`          | No       | Cloudflare Turnstile site key                                        |
 | `BOT_CHALLENGE_SECRET`                    | No       | Cloudflare Turnstile secret key                                      |
-| `EMAIL_API_KEY`                           | Yes*     | Resend API key                                                       |
-| `ENQUIRY_TO_EMAIL`                        | Yes*     | Address that receives enquiries                                      |
-| `ENQUIRY_FROM_EMAIL`                      | Yes*     | Verified sender address for Resend                                   |
+| `ENQUIRY_TO_EMAIL`                        | No       | Optional recipient override; defaults to `contactEmail` in Sanity    |
 | `SANITY_API_READ_TOKEN`                   | Yes      | Server-side Sanity read token for private client gallery queries     |
 | `SANITY_REVALIDATE_SECRET`                | Webhook  | Shared secret used to verify Sanity revalidation webhook signatures  |
 | `CLIENT_GALLERY_SECRET`                   | Yes      | Long random secret used to sign client gallery sessions              |
 | `SANITY_API_TOKEN`                        | Scripts  | Sanity editor token for seeding and migration scripts                |
 
-\* Required for the enquiry form to deliver email. The rest of the site runs without it.
+Enquiries are delivered via FormSubmit to `contactEmail` in Sanity (or `ENQUIRY_TO_EMAIL` if set). Activate the address once on formsubmit.co on the first submission.
 
 Add `SANITY_API_TOKEN` manually if you plan to run the content scripts. It is not needed for the site at runtime.
 
@@ -168,7 +166,7 @@ The project is designed for Vercel but can run on any platform that supports Nex
 2. Add the production domain to the allowed CORS origins in the Sanity project settings.
 3. Add the signed Sanity webhook described in [On-Demand Revalidation](#on-demand-revalidation).
 4. Build with `npm run build` and start with `npm run start`.
-5. Confirm the enquiry API uses the Node.js runtime and has access to the Resend credentials.
+5. Confirm the enquiry API uses the Node.js runtime and can reach `formsubmit.co`, and activate the recipient email on formsubmit.co after the first test submission.
 
 Pages revalidate hourly by default, and the webhook makes published Sanity changes appear without a redeploy. Security headers, including a Content Security Policy that allows the Google Calendar booking frame and Sanity Studio, are applied to every route by `next.config.ts`.
 

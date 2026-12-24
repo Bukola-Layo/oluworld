@@ -1,8 +1,9 @@
 ﻿import type { Metadata } from "next";
+import Image from "next/image";
 import { TrackedAnchor } from "@/components/analytics/TrackedAnchor";
 import { Container } from "@/components/layout/Container";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { getServices, getSiteSettings } from "@/lib/sanity/data";
+import { getSiteSettings } from "@/lib/sanity/data";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 function digitsOnly(value?: string | null) {
@@ -23,10 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [siteSettings, services] = await Promise.all([
-    getSiteSettings(),
-    getServices(),
-  ]);
+  const siteSettings = await getSiteSettings();
 
   const whatsappDigits = digitsOnly(siteSettings?.whatsappNumber);
   const whatsappMessage = `Hi ${siteSettings?.siteName ?? "Oluworld"}, I'd like to enquire about a photography session.`;
@@ -39,110 +37,99 @@ export default async function ContactPage() {
   const instagramUrl = siteSettings?.instagramUrl ?? null;
 
   return (
-    <section className="pt-16 pb-24 sm:pt-24 sm:pb-32">
+    <section className="pt-14 pb-16 sm:pt-20 lg:pb-24">
       <Container>
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <p className="text-stone text-[0.7rem] font-medium tracking-[0.3em] uppercase">
-              Contact
-            </p>
-            <h1 className="font-display mt-5 max-w-lg text-5xl leading-[0.95] tracking-tight text-balance sm:text-7xl">
-              Tell me about the moment you want to remember.
-            </h1>
-            <p className="text-stone mt-6 max-w-md text-base leading-relaxed sm:text-lg">
-              Share a few details and I&apos;ll reply with availability and next
-              steps. Direct contact options are below if you prefer.
-            </p>
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <h1 className="font-display text-fg text-5xl font-bold tracking-tight lg:text-7xl">
+            Let&apos;s Get in Touch
+          </h1>
+          <p className="text-stone mt-4 font-sans text-base md:text-lg">
+            For wedding inquiries, please fill in the form below. For anything
+            else, email us at{" "}
+            {email ? (
+              <TrackedAnchor
+                href={`mailto:${email}`}
+                trackProps={{ location: "contact" }}
+                className="text-fg underline underline-offset-4 transition hover:opacity-70"
+              >
+                {email}
+              </TrackedAnchor>
+            ) : (
+              "our direct contact options below"
+            )}
+            .
+          </p>
+        </div>
 
-            <ul className="mt-10 space-y-5">
-              {email ? (
-                <li>
-                  <TrackedAnchor
-                    href={`mailto:${email}`}
-                    trackProps={{ location: "contact" }}
-                    className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
-                  >
-                    <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
-                      Email
-                    </span>
-                    <span className="text-fg text-base">{email}</span>
-                  </TrackedAnchor>
-                </li>
-              ) : null}
-              {phone ? (
-                <li>
-                  <TrackedAnchor
-                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                    trackProps={{ location: "contact" }}
-                    className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
-                  >
-                    <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
-                      Phone
-                    </span>
-                    <span className="text-fg text-base">{phone}</span>
-                  </TrackedAnchor>
-                </li>
-              ) : null}
-              {whatsappUrl ? (
-                <li>
-                  <TrackedAnchor
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    trackProps={{ location: "contact" }}
-                    className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
-                  >
-                    <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
-                      WhatsApp
-                    </span>
-                    <span className="text-fg text-base">
-                      Message me directly
-                    </span>
-                  </TrackedAnchor>
-                </li>
-              ) : null}
-              {instagramUrl ? (
-                <li>
-                  <TrackedAnchor
-                    href={instagramUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    trackProps={{ location: "contact" }}
-                    className="border-ash/60 hover:border-fg grid gap-1 border-t pt-4 transition-colors"
-                  >
-                    <span className="text-stone text-[0.7rem] font-medium tracking-[0.2em] uppercase">
-                      Instagram
-                    </span>
-                    <span className="text-fg text-base">
-                      Follow the latest work
-                    </span>
-                  </TrackedAnchor>
-                </li>
-              ) : null}
-            </ul>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <EnquiryForm
+              contactEmail={email}
+              whatsappUrl={whatsappUrl}
+              botChallengeSiteKey={
+                process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null
+              }
+            />
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="border-ash/60 bg-card/40 border p-6 sm:p-8">
-              <h2 className="font-display text-2xl tracking-tight sm:text-3xl">
-                Enquire
-              </h2>
-              <p className="text-stone mt-3 text-sm leading-relaxed">
-                Fields marked with * are required. Your details are only used to
-                respond to this enquiry.
-              </p>
-              <div className="mt-8">
-                <EnquiryForm
-                  services={services}
-                  whatsappUrl={whatsappUrl}
-                  botChallengeSiteKey={
-                    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null
-                  }
-                />
-              </div>
+          <div className="hidden lg:block">
+            <div className="relative h-full min-h-[640px] w-full overflow-hidden rounded-2xl bg-bone">
+              <Image
+                src="/contact.jpeg"
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
           </div>
         </div>
+
+        {(email || phone || whatsappUrl || instagramUrl) ? (
+          <div className="border-ash/60 mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-t pt-8 font-sans text-sm">
+            {email ? (
+              <TrackedAnchor
+                href={`mailto:${email}`}
+                trackProps={{ location: "contact" }}
+                className="text-stone hover:text-fg transition-colors"
+              >
+                {email}
+              </TrackedAnchor>
+            ) : null}
+            {phone ? (
+              <TrackedAnchor
+                href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                trackProps={{ location: "contact" }}
+                className="text-stone hover:text-fg transition-colors"
+              >
+                {phone}
+              </TrackedAnchor>
+            ) : null}
+            {whatsappUrl ? (
+              <TrackedAnchor
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                trackProps={{ location: "contact" }}
+                className="text-stone hover:text-fg transition-colors"
+              >
+                WhatsApp
+              </TrackedAnchor>
+            ) : null}
+            {instagramUrl ? (
+              <TrackedAnchor
+                href={instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                trackProps={{ location: "contact" }}
+                className="text-stone hover:text-fg transition-colors"
+              >
+                Instagram
+              </TrackedAnchor>
+            ) : null}
+          </div>
+        ) : null}
       </Container>
     </section>
   );
