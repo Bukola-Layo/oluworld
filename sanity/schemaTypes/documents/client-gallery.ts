@@ -252,38 +252,6 @@ export const clientGalleryType = defineType({
       ],
     }),
     defineField({
-      name: "images",
-      title: "Gallery images (uncategorised)",
-      type: "array",
-      group: "photos",
-      description:
-        "Legacy/extra images not inside a category. For new events, use Gallery categories above. Existing images here remain visible to clients.",
-      options: { layout: "grid" },
-      of: [
-        defineArrayMember({
-          type: "image",
-          options: { hotspot: true },
-          fields: [
-            defineField({
-              name: "alt",
-              title: "Alt text",
-              type: "string",
-              description:
-                "Optional. Describe the image for screen readers, or mark it as decorative.",
-              validation: (Rule) => Rule.max(200),
-            }),
-            defineField({
-              name: "isDecorative",
-              title: "Decorative image",
-              type: "boolean",
-              initialValue: false,
-            }),
-          ],
-        }),
-      ],
-      validation: (Rule) => Rule.max(500),
-    }),
-    defineField({
       name: "eventDate",
       title: "Event or photoshoot date",
       type: "date",

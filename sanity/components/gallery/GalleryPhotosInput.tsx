@@ -12,7 +12,7 @@ import {
   Checkbox,
   Dialog,
   Select,
-  Stack,
+  Spinner,
   Text,
   TextArea,
   TextInput,
@@ -44,6 +44,8 @@ type UploadStatus = {
   id: string;
   name: string;
   state: "uploading" | "done" | "error";
+  percent?: number;
+  previewUrl?: string;
   error?: string;
 };
 
@@ -54,6 +56,32 @@ function isFileDrag(event: DragEvent<HTMLElement>): boolean {
     Array.from(event.dataTransfer.types).includes("Files") ||
     event.dataTransfer.files.length > 0
   );
+}
+
+function uploadImageAsset(
+  client: ReturnType<typeof useClient>,
+  file: File,
+  onProgress: (percent: number) => void,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    client.observable.assets
+      .upload("image", file, { filename: file.name })
+      .subscribe({
+        next: (event: {
+          type: string;
+          percent?: number;
+          body?: { document?: { _id: string } };
+        }) => {
+          if (event.type === "progress" && typeof event.percent === "number") {
+            onProgress(event.percent);
+          } else if (event.type === "response" && event.body?.document?._id) {
+            onProgress(100);
+            resolve(event.body.document._id);
+          }
+        },
+        error: (error: unknown) => reject(error),
+      });
+  });
 }
 
 function thumbUrl(image?: StudioImage | null, width = 420): string | null {
@@ -275,26 +303,31 @@ export function GalleryPhotosInput(
         id: makeKey(),
         name: file.name,
         state: "uploading",
+        percent: 0,
+        previewUrl: URL.createObjectURL(file),
       }));
       setUploads((previous) => [...batch, ...previous]);
 
       const uploaded = await Promise.all<StudioImage | null>(
         selected.map(async (file, index): Promise<StudioImage | null> => {
+          const id = batch[index].id;
           try {
-            const asset = await client.assets.upload("image", file, {
-              filename: file.name,
+            const assetId = await uploadImageAsset(client, file, (percent) => {
+              setUploads((previous) =>
+                previous.map((item) =>
+                  item.id === id ? { ...item, percent } : item,
+                ),
+              );
             });
             setUploads((previous) =>
               previous.map((item) =>
-                item.id === batch[index].id
-                  ? { ...item, state: "done" }
-                  : item,
+                item.id === id ? { ...item, state: "done", percent: 100 } : item,
               ),
             );
             return {
               _type: "image",
               _key: makeKey(),
-              asset: { _type: "reference", _ref: asset._id },
+              asset: { _type: "reference", _ref: assetId },
               alt: "",
               isDecorative: false,
             };
@@ -303,7 +336,7 @@ export function GalleryPhotosInput(
               error instanceof Error ? error.message : "Upload failed";
             setUploads((previous) =>
               previous.map((item) =>
-                item.id === batch[index].id
+                item.id === id
                   ? { ...item, state: "error", error: message }
                   : item,
               ),
@@ -340,6 +373,9 @@ export function GalleryPhotosInput(
       setUploads((previous) =>
         previous.filter((item) => !batch.some((b) => b.id === item.id)),
       );
+      for (const item of batch) {
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      }
     },
     [activeCategory, activeKey, client, commit, notify, readOnly],
   );
@@ -570,6 +606,12 @@ export function GalleryPhotosInput(
         .olw-tile{position:relative;cursor:pointer;min-width:0}
         .olw-thumb{height:180px;border-radius:5px;overflow:hidden;border:1px solid #ececee;background:#f3f3f4;position:relative}
         .olw-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+        .olw-upload-tile{cursor:default}
+        .olw-upload-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(17,19,24,.48);color:#fff}
+        .olw-upload-overlay.is-error{background:rgba(120,32,32,.66)}
+        .olw-upload-bar{width:calc(100% - 24px);height:4px;border-radius:999px;background:rgba(255,255,255,.32);overflow:hidden}
+        .olw-upload-bar span{display:block;height:100%;background:#fff;border-radius:999px;transition:width .18s ease}
+        .olw-upload-caption{font-size:10px;font-weight:600;letter-spacing:.04em}
         .olw-tile.is-active .olw-thumb{border:2px solid #5966d8}
         .olw-tile.is-chosen .olw-thumb{border:2px solid #5966d8}
         .olw-check{position:absolute;top:6px;left:6px;width:18px;height:18px;border:1px solid #b9bcc4;border-radius:4px;background:#fff;display:grid;place-items:center;font-size:11px;color:#fff;z-index:1}
@@ -704,21 +746,7 @@ export function GalleryPhotosInput(
             ) : null}
           </div>
 
-          {uploads.length > 0 ? (
-            <Stack gap={1} style={{ marginBottom: 14 }}>
-              {uploads.slice(0, 4).map((item) => (
-                <Text key={item.id} size={1} muted>
-                  {item.state === "uploading"
-                    ? `Uploading ${item.name}…`
-                    : item.state === "error"
-                      ? `Failed ${item.name}: ${item.error}`
-                      : `Uploaded ${item.name}`}
-                </Text>
-              ))}
-            </Stack>
-          ) : null}
-
-          {visibleEntries.length === 0 ? (
+          {visibleEntries.length === 0 && uploads.length === 0 ? (
             <div className="olw-empty">
               {activeKey === ALL_PHOTOS_KEY
                 ? "No photos yet. Drag and drop images here or use Add media to upload."
@@ -726,6 +754,34 @@ export function GalleryPhotosInput(
             </div>
           ) : (
             <div className="olw-grid">
+              {uploads.map((item) => (
+                <div key={item.id} className="olw-tile olw-upload-tile">
+                  <div className="olw-thumb">
+                    {item.previewUrl ? (
+                      <img src={item.previewUrl} alt="" />
+                    ) : null}
+                    <div
+                      className={`olw-upload-overlay${item.state === "error" ? " is-error" : ""}`}
+                    >
+                      {item.state === "error" ? (
+                        <span className="olw-upload-caption">
+                          Failed to upload
+                        </span>
+                      ) : (
+                        <>
+                          <Spinner size={2} />
+                          <div className="olw-upload-bar">
+                            <span style={{ width: `${item.percent ?? 0}%` }} />
+                          </div>
+                          <span className="olw-upload-caption">
+                            {item.percent ?? 0}% uploaded
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
               {visibleEntries.map((entry, index) => {
                 const key = entry.image._key ?? "";
                 const isChosen = selectedKeys.has(key);
