@@ -1,5 +1,6 @@
 ﻿import { defineArrayMember, defineField, defineType } from "sanity";
 import { AccessCodeInput } from "../../components/AccessCodeInput";
+import { GalleryPhotosInput } from "../../components/gallery/GalleryPhotosInput";
 import { generateAccessCode, normalizeAccessCode } from "../../lib/accessCode";
 
 async function isAccessCodeUnique(
@@ -130,6 +131,7 @@ export const clientGalleryType = defineType({
       group: "photos",
       description:
         "Organise photographs into sections (for example Engagement, Church Wedding, Reception). Drag categories to reorder them. Open a category to add, preview, remove, or reorder its photographs.",
+      components: { input: GalleryPhotosInput },
       of: [
         defineArrayMember({
           name: "galleryCategory",
