@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { SanityImage } from "@/components/media/SanityImage";
@@ -38,10 +38,17 @@ function categoryLabel(category: ClientGalleryCategory, index: number) {
   return category.name?.trim() || `Category ${index + 1}`;
 }
 
-export function GalleryView({ gallery }: { gallery: ClientGallery }) {
+export function GalleryView({
+  gallery,
+  initialFavouriteIds = [],
+}: {
+  gallery: ClientGallery;
+  initialFavouriteIds?: string[];
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
+  const [syncError, setSyncError] = useState<string | null>(null);
   const slug = gallery.slug ?? "";
   const storageKey = `ow-gallery-favs:${gallery._id || slug}`;
 
@@ -65,28 +72,76 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
     [categories, legacyImages],
   );
 
-  const [favouriteIds, setFavouriteIds] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (!raw) return new Set();
-      const parsed = JSON.parse(raw) as unknown;
-      if (Array.isArray(parsed)) {
-        return new Set(parsed.filter((v): v is string => typeof v === "string"));
-      }
-    } catch {
-      /* ignore */
-    }
-    return new Set();
-  });
+  const [favouriteIds, setFavouriteIds] = useState<Set<string>>(
+    () => new Set(initialFavouriteIds),
+  );
+  const syncQueue = useRef<Promise<void>>(Promise.resolve());
+  const migratedKey = useRef<string | null>(null);
+
+  const favouritesEndpoint = `/api/client-gallery/${encodeURIComponent(slug)}/favourites`;
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify([...favouriteIds]));
-    } catch {
-      /* ignore */
+    if (typeof window === "undefined" || migratedKey.current === storageKey) return;
+    migratedKey.current = storageKey;
+    let cancelled = false;
+
+    async function migrateLocalFavourites() {
+      let legacy: string[] = [];
+      try {
+        const raw = window.localStorage.getItem(storageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          legacy = parsed.filter((v): v is string => typeof v === "string");
+        }
+      } catch {
+        return;
+      }
+
+      const missing = legacy.filter((id) => !initialFavouriteIds.includes(id));
+      if (missing.length === 0) {
+        try {
+          window.localStorage.removeItem(storageKey);
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+
+      try {
+        const response = await fetch(favouritesEndpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "sync", gridIds: missing }),
+        });
+        if (!response.ok) return;
+        const data = (await response.json().catch(() => null)) as {
+          favourites?: unknown;
+        } | null;
+        if (!cancelled && Array.isArray(data?.favourites)) {
+          setFavouriteIds(
+            new Set(
+              data.favourites.filter((id): id is string => typeof id === "string"),
+            ),
+          );
+        }
+        if (!cancelled) {
+          try {
+            window.localStorage.removeItem(storageKey);
+          } catch {
+            /* ignore */
+          }
+        }
+      } catch {
+        /* keep local storage so the migration can be retried */
+      }
     }
-  }, [favouriteIds, storageKey]);
+
+    void migrateLocalFavourites();
+    return () => {
+      cancelled = true;
+    };
+  }, [favouritesEndpoint, initialFavouriteIds, storageKey]);
 
   const safeActiveTab =
     activeTab === "all" || activeTab === "favourites" || categories.some((category) => category.key === activeTab)
@@ -103,13 +158,38 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
   const activeCategory = categories.find((category) => category.key === safeActiveTab);
   const favouriteCount = allImages.filter((image) => favouriteIds.has(image.gridId)).length;
 
+  const persistFavourite = useCallback(
+    async (id: string, selected: boolean) => {
+      try {
+        const response = await fetch(favouritesEndpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "toggle", gridId: id, selected }),
+        });
+        if (!response.ok) throw new Error("Could not save favourite.");
+        setSyncError(null);
+      } catch {
+        setFavouriteIds((current) => {
+          const next = new Set(current);
+          if (selected) next.delete(id);
+          else next.add(id);
+          return next;
+        });
+        setSyncError("Could not save your favourite. Please try again.");
+      }
+    },
+    [favouritesEndpoint],
+  );
+
   function toggleFavourite(id: string) {
+    const selected = !favouriteIds.has(id);
     setFavouriteIds((current) => {
       const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (selected) next.add(id);
+      else next.delete(id);
       return next;
     });
+    syncQueue.current = syncQueue.current.then(() => persistFavourite(id, selected));
   }
 
   async function handleLogout() {
@@ -262,6 +342,12 @@ export function GalleryView({ gallery }: { gallery: ClientGallery }) {
                 </button>
               </div>
             </div>
+
+            {syncError ? (
+              <p role="status" className="text-[#c85f23] mt-3 text-sm">
+                {syncError}
+              </p>
+            ) : null}
 
             <div className="mt-8">
               {visibleImages.length > 0 ? (

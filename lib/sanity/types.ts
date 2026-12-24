@@ -5,9 +5,12 @@ export type { PortableTextBlock };
 export type SanityImage = {
   asset?: {
     _id?: string;
+    _ref?: string;
     url?: string;
     path?: string;
     mimeType?: string;
+    extension?: string | null;
+    originalFilename?: string | null;
     metadata?: {
       dimensions?: { width?: number; height?: number };
       lqip?: string;
@@ -329,6 +332,16 @@ export type ClientGalleryAccessRecord = {
   accessCode?: string | null;
 };
 
+export type ClientFavourite = {
+  _key?: string;
+  gridId?: string | null;
+  imageKey?: string | null;
+  categoryKey?: string | null;
+  categoryName?: string | null;
+  selectedAt?: string | null;
+  image?: ClientGalleryImage | null;
+};
+
 export type ClientGallery = {
   _id: string;
   clientName?: string | null;
@@ -338,6 +351,7 @@ export type ClientGallery = {
   coverImage?: SanityImage | null;
   galleryCategories?: ClientGalleryCategory[] | null;
   images?: ClientGalleryImage[] | null;
+  clientFavourites?: ClientFavourite[] | null;
   eventDate?: string | null;
   allowImageDownloads?: boolean | null;
   allowZipDownloads?: boolean | null;

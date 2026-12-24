@@ -70,11 +70,11 @@ See `.env.example` for the full template.
 | `SANITY_API_READ_TOKEN`                   | Yes      | Server-side Sanity read token for private client gallery queries     |
 | `SANITY_REVALIDATE_SECRET`                | Webhook  | Shared secret used to verify Sanity revalidation webhook signatures  |
 | `CLIENT_GALLERY_SECRET`                   | Yes      | Long random secret used to sign client gallery sessions              |
-| `SANITY_API_TOKEN`                        | Scripts  | Sanity editor token for seeding and migration scripts                |
+| `SANITY_API_TOKEN`                        | Yes      | Server-side Sanity editor token for content scripts and saving client favourites |
 
 Enquiries are delivered via FormSubmit to `contactEmail` in Sanity (or `ENQUIRY_TO_EMAIL` if set). Activate the address once on formsubmit.co on the first submission.
 
-Add `SANITY_API_TOKEN` manually if you plan to run the content scripts. It is not needed for the site at runtime.
+`SANITY_API_TOKEN` must be set so client favourite selections can be saved to Sanity Studio. Keep it server-side; never expose it with a `NEXT_PUBLIC_` prefix.
 
 Generate `CLIENT_GALLERY_SECRET` and `SANITY_REVALIDATE_SECRET` with cryptographically random values, for example:
 
@@ -126,6 +126,7 @@ Content is managed in Sanity Studio at `/studio`.
   - Set the gallery status to **Published** and share the access code with the client; the public access page is `/client-gallery`.
   - Image and ZIP downloads are opt-in per gallery. Expired galleries stop granting access automatically.
   - Gallery access codes are validated on the server and sessions use an HMAC-signed HttpOnly cookie.
+  - Client favourite selections are saved to the gallery document in Sanity (as references to the original image assets) via a session-protected server endpoint. In Studio, open the standalone **Client Favourites** tab beside **Access & downloads** to view selections, copy filenames or serial IDs, and export CSV.
   - Sanity image assets remain publicly reachable URLs. Access-code gating protects the gallery pages and download routes, not direct CDN URLs; use a private media provider if strict asset privacy is required.
 - **Project and service galleries:**
   - Drop multiple images into **Gallery images** to upload in bulk.

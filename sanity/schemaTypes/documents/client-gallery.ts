@@ -1,5 +1,6 @@
 ﻿import { defineArrayMember, defineField, defineType } from "sanity";
 import { AccessCodeInput } from "../../components/AccessCodeInput";
+import { ClientFavouritesInput } from "../../components/gallery/ClientFavouritesInput";
 import { GalleryPhotosInput } from "../../components/gallery/GalleryPhotosInput";
 import { generateAccessCode, normalizeAccessCode } from "../../lib/accessCode";
 
@@ -38,6 +39,7 @@ export const clientGalleryType = defineType({
     { name: "details", title: "Details", default: true },
     { name: "photos", title: "Photos" },
     { name: "access", title: "Access & downloads" },
+    { name: "favourites", title: "Client Favourites" },
   ],
   fields: [
     defineField({
@@ -246,6 +248,70 @@ export const clientGalleryType = defineType({
                 subtitle: `${count} photograph${count === 1 ? "" : "s"}`,
                 media,
               };
+            },
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: "clientFavourites",
+      title: "Client Favourites",
+      type: "array",
+      group: "favourites",
+      readOnly: true,
+      components: { input: ClientFavouritesInput },
+      description:
+        "Photographs selected by the client, stored as references to the original gallery image assets.",
+      of: [
+        defineArrayMember({
+          name: "clientFavourite",
+          title: "Client favourite",
+          type: "object",
+          fields: [
+            defineField({
+              name: "gridId",
+              title: "Grid ID",
+              type: "string",
+              readOnly: true,
+            }),
+            defineField({
+              name: "imageKey",
+              title: "Image key",
+              type: "string",
+              readOnly: true,
+            }),
+            defineField({
+              name: "categoryKey",
+              title: "Category key",
+              type: "string",
+              readOnly: true,
+            }),
+            defineField({
+              name: "categoryName",
+              title: "Category",
+              type: "string",
+              readOnly: true,
+            }),
+            defineField({
+              name: "selectedAt",
+              title: "Selected at",
+              type: "datetime",
+              readOnly: true,
+            }),
+            defineField({
+              name: "image",
+              title: "Photograph",
+              type: "image",
+              readOnly: true,
+              description:
+                "Reference to the original Sanity image asset in this gallery.",
+            }),
+          ],
+          preview: {
+            select: {
+              media: "image",
+              title: "categoryName",
+              subtitle: "selectedAt",
             },
           },
         }),

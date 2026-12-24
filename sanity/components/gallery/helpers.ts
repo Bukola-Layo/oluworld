@@ -6,6 +6,8 @@ export type StudioImage = {
     _ref?: string;
     _id?: string;
     url?: string;
+    originalFilename?: string | null;
+    extension?: string | null;
   } | null;
   alt?: string | null;
   isDecorative?: boolean | null;
@@ -76,4 +78,20 @@ export function createCategory(
 
 export function imageHasAsset(image?: StudioImage | null): boolean {
   return Boolean(image?.asset?._ref || image?.asset?._id || image?.asset?.url);
+}
+
+export function serialIdFromFilename(
+  filename?: string | null,
+  assetId?: string | null,
+): string {
+  const raw = (filename ?? "").trim();
+  if (!raw) return assetId ?? "";
+  const base = raw.replace(/\.[^.]+$/, "");
+  const cleaned = base
+    .replace(/\s*\(\d+\)$/, "")
+    .replace(/[-_][0-9a-f]{8}$/i, "")
+    .trim();
+  const match = cleaned.match(/^[A-Za-z]+[-_]?\d+(?:[-_]\d+)?/);
+  if (match) return match[0];
+  return assetId ?? "";
 }

@@ -23,7 +23,11 @@ export function getClientIp(request: Request) {
   return "unknown";
 }
 
-export function checkRateLimit(key: string, now = Date.now()) {
+export function checkRateLimit(
+  key: string,
+  now = Date.now(),
+  maxRequests = MAX_REQUESTS,
+) {
   // Opportunistic cleanup.
   if (entries.size > 500) {
     for (const [k, value] of entries) {
@@ -35,10 +39,10 @@ export function checkRateLimit(key: string, now = Date.now()) {
   if (!current || current.resetAt <= now) {
     const resetAt = now + WINDOW_MS;
     entries.set(key, { count: 1, resetAt });
-    return { ok: true as const, remaining: MAX_REQUESTS - 1, retryAfter: 0 };
+    return { ok: true as const, remaining: maxRequests - 1, retryAfter: 0 };
   }
 
-  if (current.count >= MAX_REQUESTS) {
+  if (current.count >= maxRequests) {
     return {
       ok: false as const,
       remaining: 0,

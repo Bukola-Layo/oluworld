@@ -71,5 +71,9 @@ export default async function ClientGalleryPage({ params }: Props) {
     redirect("/client-gallery?expired=1");
   }
 
-  return <GalleryView gallery={gallery} />;
+  const initialFavouriteIds = (gallery.clientFavourites ?? [])
+    .map((item) => item.gridId)
+    .filter((id): id is string => typeof id === "string");
+
+  return <GalleryView gallery={gallery} initialFavouriteIds={initialFavouriteIds} />;
 }

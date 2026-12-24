@@ -60,6 +60,7 @@ export const clientGalleryFields = `
     images[]{${imageFields}}
   },
   images[]{${imageFields}},
+  clientFavourites[]{ _key, gridId, imageKey, categoryKey, categoryName, selectedAt },
   eventDate,
   allowImageDownloads,
   allowZipDownloads,
