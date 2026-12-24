@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { SanityImage } from "@/components/media/SanityImage";
-import { getImageUrl } from "@/lib/sanity/image";
+import { getImageAspectRatio, getImageUrl } from "@/lib/sanity/image";
 import type {
   SanityImage as SanityImageType,
   Service,
@@ -111,13 +111,13 @@ export function ServicesArcGallery({
           </CtaLink>
         </div>
 
-        <div className="mt-10 grid auto-rows-[220px] grid-cols-1 gap-4 sm:auto-rows-[240px] md:grid-flow-dense md:grid-cols-3 md:auto-rows-[210px] lg:auto-rows-[240px]">
+        <div className="mt-10 grid auto-rows-[280px] grid-cols-1 gap-4 sm:auto-rows-[300px] md:grid-flow-dense md:grid-cols-3 md:auto-rows-[300px] lg:auto-rows-[340px]">
           {items.map((item, index) => (
             <Link
               key={item.key}
               href={item.href}
               className={cn(
-                "group relative overflow-hidden bg-ash/20",
+                "group relative min-h-0 overflow-hidden bg-ash/20",
                 BENTO_LAYOUT[index] ?? "md:col-span-1 md:row-span-1",
               )}
             >
@@ -126,6 +126,9 @@ export function ServicesArcGallery({
                 alt={item.title}
                 fill
                 fit="cover"
+                objectPosition={
+                  getImageAspectRatio(item.image) < 1 ? "50% 28%" : "50% 50%"
+                }
                 sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
                 className="transition duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
               />
